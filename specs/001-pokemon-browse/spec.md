@@ -24,6 +24,8 @@
 
 ### Device-validation amendment 2026-11-29
 
+- Q: Should the end-of-list marker do anything? → A: Yes. It is an understated button: tapping it scrolls the grid back to the first card (owner request, recorded in contracts/ui-browse.md; task T086).
+
 - Q: After the connection drops mid-scroll and returns, some cards stayed blank (no artwork, no retry) even after reloading. How must artwork recover? → A: A download that neither loads nor fails within 15 seconds counts as failed (placeholder + retry), so no card stays blank indefinitely; and failed artwork retries automatically as soon as the connection returns, without scrolling or tapping.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -59,7 +61,8 @@ when expected.
    artwork fades in (or appears instantly with reduced motion) as it loads, without the list
    jumping or the user losing their place.
 4. **Given** the user has reached #1025, the last Pokémon in the Pokédex, **When** they keep
-   scrolling, **Then** an end-of-list marker is shown.
+   scrolling, **Then** an end-of-list marker is shown, and tapping it scrolls the grid back to
+   #0001 (instantly when reduced motion is on).
 5. **Given** there is no connection and nothing has been loaded before, **When** the browse
    screen opens, **Then** a full-screen error explains the problem and offers a Retry action
    that, once the connection is back, loads the grid.
@@ -186,7 +189,8 @@ without search text, and confirm the grid shows exactly the expected Pokémon.
   widens (3–4 on tablets, more on larger screens), keeping every card at least ~150 pt wide.
 - **FR-005**: The number, name, and types of all 1,025 Pokémon MUST be obtained in a single
   initial load. Each card's artwork MUST be loaded only when the card is about to come into
-  view, and an end-of-list marker MUST follow the last card.
+  view, and an end-of-list marker MUST follow the last card. Tapping the marker MUST scroll the
+  grid back to the first card (animated, or instantly when reduced motion is on).
 - **FR-006**: Cards MUST be tappable with visible press feedback. (Where a tap navigates is
   defined by the Pokémon detail feature.)
 

@@ -22,7 +22,7 @@ English (spec Assumptions). `testID`s are stable identifiers for tests and are n
 | Grid | `browse-grid` | — | FR-001, FR-004 |
 | Card | `pokemon-card-{number}` | "{Name}, number {n}, {Type1}[ and {Type2}] type", role `button` | FR-002, FR-003, FR-006 |
 | Artwork placeholder (failed) | `pokemon-card-{number}-retry` | "Artwork unavailable, tap to retry", role `button` | FR-018 |
-| End-of-list marker | `browse-end` | "End of Pokédex", role `button`, hint "Scrolls back to the top"; tapping scrolls the grid to the first card (understated: styled as plain secondary text) | US1-4, T083 |
+| End-of-list marker | `browse-end` | "End of Pokédex", role `button`, hint "Scrolls back to the top"; tapping scrolls the grid to the first card (understated: styled as plain secondary text); instant jump under reduced motion | US1-4, FR-005, T086 |
 | Skeleton grid | `browse-skeleton` | "Loading Pokémon", busy | FR-015 |
 | Full-screen error | `browse-error` | Message text + Retry button `browse-error-retry` ("Retry") | FR-017 |
 | Empty state | `browse-empty` | Message naming active search/filters + button `browse-empty-clear` ("Clear search and filters") | FR-019 |

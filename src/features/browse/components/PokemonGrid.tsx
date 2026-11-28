@@ -1,6 +1,7 @@
 import { FlashList, type FlashListRef, type ListRenderItem } from '@shopify/flash-list';
-import { useCallback, type ReactElement, type Ref } from 'react';
+import { useCallback, useRef, type ReactElement, type RefObject } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 
 import type { DexEntry } from '@/data/dex/types';
 import { tokens } from '@/theme/tokens';
@@ -14,7 +15,8 @@ export interface PokemonGridProps {
   items: readonly DexEntry[];
   /** Rendered in place of the grid rows when `items` is empty (e.g. the empty state). */
   ListEmptyComponent?: ReactElement | null;
-  ref?: Ref<FlashListRef<DexEntry>>;
+  /** Optional external handle to the list (e.g. for scroll-to-top from the screen). */
+  ref?: RefObject<FlashListRef<DexEntry> | null>;
 }
 
 const keyExtractor = (item: DexEntry) => String(item.number);
@@ -32,12 +34,23 @@ const renderItem: ListRenderItem<DexEntry> = ({ item }) => (
 export function PokemonGrid({ items, ListEmptyComponent, ref }: PokemonGridProps) {
   const { width } = useWindowDimensions();
   const numColumns = columnsForWidth(width);
-  const footer = useCallback(() => (items.length > 0 ? <EndOfList /> : null), [items.length]);
+  const reducedMotion = useReducedMotion();
+  const internalRef = useRef<FlashListRef<DexEntry>>(null);
+  const listRef = ref ?? internalRef;
+
+  const scrollToTop = useCallback(() => {
+    listRef.current?.scrollToOffset({ offset: 0, animated: !reducedMotion });
+  }, [listRef, reducedMotion]);
+
+  const footer = useCallback(
+    () => (items.length > 0 ? <EndOfList onPress={scrollToTop} /> : null),
+    [items.length, scrollToTop],
+  );
 
   return (
     <FlashList
       key={numColumns}
-      ref={ref}
+      ref={listRef}
       testID="browse-grid"
       data={items}
       numColumns={numColumns}
