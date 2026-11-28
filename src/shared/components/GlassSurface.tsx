@@ -4,6 +4,7 @@ import { StyleSheet, View, type ViewProps } from 'react-native';
 
 import { useReduceTransparency } from '@/shared/hooks/useReduceTransparency';
 import { withAlpha } from '@/theme/contrast';
+import type { Palette } from '@/theme/palette';
 import { useAppTheme } from '@/theme/useAppTheme';
 
 export type GlassMode = 'native' | 'frosted' | 'opaque';
@@ -13,6 +14,21 @@ export interface GlassSurfaceProps extends ViewProps {
   interactive?: boolean;
   /** `panel` = large surfaces such as sheets: more opaque frosted fill (native glass unchanged). */
   variant?: 'control' | 'panel';
+}
+
+/**
+ * Background colour for a non-native glass surface. Shared by `GlassSurface` and by screens that
+ * must draw glass via their own `contentStyle` (the iOS filter sheet, see research R14).
+ * Returns `transparent` for native mode: the system draws the glass.
+ */
+export function glassBackground(
+  mode: GlassMode,
+  colors: Palette,
+  variant: 'control' | 'panel' = 'control',
+): string {
+  if (mode === 'native') return 'transparent';
+  if (mode === 'opaque') return colors.surface;
+  return withAlpha(colors.glassFill, variant === 'panel' ? colors.glassPanelAlpha : colors.glassAlpha);
 }
 
 /** Which glass rendering applies right now (research R14). */
@@ -51,16 +67,10 @@ export function GlassSurface({
     );
   }
 
-  const surface =
-    mode === 'opaque'
-      ? { backgroundColor: colors.surface, borderColor: colors.border }
-      : {
-          backgroundColor: withAlpha(
-            colors.glassFill,
-            variant === 'panel' ? colors.glassPanelAlpha : colors.glassAlpha,
-          ),
-          borderColor: colors.glassBorder,
-        };
+  const surface = {
+    backgroundColor: glassBackground(mode, colors, variant),
+    borderColor: mode === 'opaque' ? colors.border : colors.glassBorder,
+  };
 
   return (
     <View {...rest} style={[styles.border, surface, style]}>

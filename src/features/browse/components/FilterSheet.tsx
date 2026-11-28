@@ -81,11 +81,13 @@ export function FilterSheet({ onClose }: FilterSheetProps) {
   const count = visible.status === 'ready' ? visible.items.length : 0;
 
   return (
-    <View style={styles.root}>
-      {/* Fixed header block, outside the scroll area: the live count and "Show results" stay
-          visible at any detent (the sheet bottom is off-screen at 60%), and can never overlap the
-          scrolling options (reported on device). */}
-      <View style={[styles.headerBlock, { borderBottomColor: colors.border }]}>
+    <>
+      {/* Fixed header block + ScrollView as direct siblings (returned as a fragment, no wrapper):
+          - the live count and "Show results" stay visible at any detent (the sheet bottom is
+            off-screen at 60%) and never overlap the scrolling options;
+          - on iOS, react-native-screens lays a sheet's ScrollView out below a header only in this
+            exact shape (header first, `collapsable={false}`, ScrollView second); see research R14. */}
+      <View collapsable={false} style={[styles.headerBlock, { borderBottomColor: colors.border }]}>
         <View style={styles.header}>
           <Text style={[styles.title, { color: colors.textPrimary }]} accessibilityRole="header">
             Filters
@@ -157,13 +159,11 @@ export function FilterSheet({ onClose }: FilterSheetProps) {
           ))}
         </View>
       </ScrollView>
-
-    </View>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1 },
   headerBlock: {
     paddingHorizontal: tokens.spacing.xl,
     paddingTop: tokens.spacing.xl,

@@ -163,6 +163,13 @@ Each entry: **Decision**, **Rationale**, **Alternatives considered**. Versions w
   120fps); glass cards (rejected: contrast cannot be guaranteed, and 1,025 glass views risk frames).
 - **Limitation**: real Liquid Glass is only visible on an iPhone running iOS 26+; Android and the
   emulator show the frosted fallback by design.
+- **iOS sheet constraint (found on iOS 27.2.1, 2026-11-29)**: react-native-screens resizes a form
+  sheet's ScrollView natively (`RNSScreen.mm` `applyFrameCorrectionForDescendantScrollView`). It
+  supports exactly two shapes as *direct* children of the sheet screen: [ScrollView] or
+  [header (`collapsable={false}`), ScrollView]; anything else falls back to stretching the
+  ScrollView over the whole sheet, which overlapped the filter header. So the filter route renders
+  [header, ScrollView] with no wrapper, and the sheet's glass background is set through the
+  screen's `contentStyle` using the shared `glassBackground()` (same tokens as `GlassSurface`).
 
 ## R8. Grid performance at 120fps
 

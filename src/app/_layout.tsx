@@ -5,11 +5,12 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { DataLayerProvider } from '@/data/DataLayerProvider';
 import { BrowseQueryProvider } from '@/features/browse/state/BrowseQueryContext';
-import { GlassSurface } from '@/shared/components/GlassSurface';
+import { GlassSurface, glassBackground, useGlassMode } from '@/shared/components/GlassSurface';
 import { useAppTheme } from '@/theme/useAppTheme';
 
 export default function RootLayout() {
   const { colors, scheme, tokens } = useAppTheme();
+  const glassMode = useGlassMode();
 
   return (
     <GestureHandlerRootView style={styles.root}>
@@ -35,8 +36,10 @@ export default function RootLayout() {
                 sheetGrabberVisible: true,
                 sheetCornerRadius: tokens.radius.lg,
                 headerShown: false,
-                // The route draws its own glass background (native or frosted), FR-026.
-                contentStyle: { backgroundColor: 'transparent' },
+                // Glass sheet background via the screen itself (not a wrapper view): on iOS,
+                // react-native-screens only lays out a header + ScrollView correctly when they are
+                // direct children of the sheet (research R14). Native glass → transparent.
+                contentStyle: { backgroundColor: glassBackground(glassMode, colors, 'panel') },
               }}
             />
           </Stack>

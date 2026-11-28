@@ -1,31 +1,16 @@
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
 
 import { FilterSheet } from '@/features/browse/components/FilterSheet';
-import { GlassSurface, useGlassMode } from '@/shared/components/GlassSurface';
-import { tokens } from '@/theme/tokens';
 
 /**
- * `/filters`: native form sheet over the browse screen (research R9). On iOS 26+ the system sheet
- * itself is Liquid Glass (the route's content background is transparent); elsewhere the shared
- * glass surface draws the frosted (or, with Reduce Transparency, opaque) background (FR-026).
+ * `/filters`: native form sheet over the browse screen (research R9).
+ *
+ * No wrapper view here on purpose: on iOS, react-native-screens resizes a sheet's ScrollView itself
+ * and only places it below a header when the header and the ScrollView are *direct* children of the
+ * sheet screen; with any wrapper it stretches the ScrollView over the whole sheet (overlap reported
+ * on iOS 27). The sheet's glass background comes from the screen's `contentStyle` in the root layout
+ * (native Liquid Glass → transparent; frosted / opaque fill otherwise), FR-026.
  */
 export default function FiltersRoute() {
-  const mode = useGlassMode();
-  const sheet = <FilterSheet onClose={() => router.back()} />;
-  if (mode === 'native') return <View style={styles.fill}>{sheet}</View>;
-  return (
-    <GlassSurface variant="panel" style={[styles.fill, styles.frostedSheet]}>
-      {sheet}
-    </GlassSurface>
-  );
+  return <FilterSheet onClose={() => router.back()} />;
 }
-
-const styles = StyleSheet.create({
-  fill: { flex: 1 },
-  frostedSheet: {
-    borderWidth: 0,
-    borderTopLeftRadius: tokens.radius.lg,
-    borderTopRightRadius: tokens.radius.lg,
-  },
-});
