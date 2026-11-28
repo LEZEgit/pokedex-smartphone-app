@@ -160,7 +160,7 @@ independently.
 - [X] T061 [US2] Update `useVisiblePokemon()` to read `useBrowseQuery()`, apply `applyBrowseQuery` to `useDeferredValue(query)`, and return `total` and `isFiltered` (research R4, FR-010, SC-003) in `src/features/browse/hooks/useVisiblePokemon.ts`
 - [X] T062 [P] [US2] Implement `SearchBar` (input on a `GlassSurface` pill per FR-026, testID `browse-search`, accessibility label per contracts/ui-browse.md, clear button `browse-search-clear` shown when non-empty, `autoCorrect` off, `returnKeyType="search"`) in `src/features/browse/components/SearchBar.tsx` (FR-007, FR-008)
 - [X] T063 [US2] Integrate into the browse screen: `SearchBar` above the grid; `EmptyState` (`browse-empty`, message naming the search text, action `browse-empty-clear` → `clearAll`) when `items` is empty; scroll the grid to the top when the search text changes to empty (US2-6), in `src/features/browse/BrowseScreen.tsx` and `src/features/browse/components/PokemonGrid.tsx` (FR-019)
-- [ ] T064 [US2] Validate US2 on device using quickstart.md rows 7–8 (plus rapid typing), and fix any defects. Commit "feat(001): US2 search"
+- [X] T064 [US2] Validate US2 on device using quickstart.md rows 7–8 (plus rapid typing), and fix any defects. Commit "feat(001): US2 search"
 
 **Checkpoint**: User Stories 1 and 2 both work independently.
 
@@ -203,6 +203,7 @@ independently.
 - [ ] T079 Performance pass (quality gate 5): run the Perf Monitor in Expo Go, then a dev build via `npx expo run:android` on a 120 Hz profile; fling the full list with and without filters; fix any dropped frames (check `PokemonCard` memoization, image sizes, inline props) in `src/features/browse/components/`
 - [ ] T080 Add `README.md` at the repo root: what FandomDex is, prerequisites, run/test commands, and links to `specs/001-pokemon-browse/` and the constitution
 - [ ] T081 Run quality gates 1–3: `npm run typecheck`, `npx expo lint`, `npx jest`, all with zero errors
+- [ ] T093 Fix the empty-state flash reported on device (most visible on Android): after "Clear search and filters" (or clearing the search), "No Pokémon match “”" shows for a few milliseconds before the grid returns. Cause: the message reads the live query while the items come from the deferred query. Derive the message (and whether to show the empty state) from the same deferred query that produced the items; add a test that clearing never renders an empty message for blank text. Files: `src/features/browse/BrowseScreen.tsx`, `src/features/browse/hooks/useVisiblePokemon.ts` (FR-019)
 - [ ] T092 Glass visual QA: iPhone on iOS 26+ (native Liquid Glass), Android emulator + phone (frosted fallback), and iOS Reduce Transparency (opaque); check legibility of the header over scrolling cards in both themes (FR-026, FR-027)
 - [ ] T082 Run the full quickstart.md manual walkthrough (rows 1–14) on the emulator and the phone in light and dark mode (quality gate 4), and mark any failures as defects to fix before closing the feature. Commit "chore(001): polish and validation"
 
