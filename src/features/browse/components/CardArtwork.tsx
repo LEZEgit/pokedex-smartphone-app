@@ -3,15 +3,21 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
-import { ARTWORK_LOAD_TIMEOUT_MS, artworkUrl } from '@/data/dex/artwork';
+import { ARTWORK_LOAD_TIMEOUT_MS, artworkSource } from '@/data/dex/artwork';
 import { useReconnectEpoch } from '@/data/network/connectivity';
 import { tokens } from '@/theme/tokens';
 import { useAppTheme } from '@/theme/useAppTheme';
 
+/**
+ * `status` is a single field so "loaded" and "failed" can never both be true. (Android may
+ * re-request an image that is already on screen; if that re-request fails, the card must become
+ * `failed` and lose `loaded`, or the reconnect rule would skip it.)
+ */
+type ArtworkStatus = 'loading' | 'loaded' | 'failed';
+
 interface ArtworkState {
   number: number;
-  failed: boolean;
-  loaded: boolean;
+  status: ArtworkStatus;
   /** Incremented per retry; remounting the <Image> cancels the previous native request. */
   attempt: number;
   /** Reconnect epoch in which the current attempt started. */
@@ -28,8 +34,7 @@ export interface ArtworkController {
 
 const fresh = (number: number, epoch: number, attempt = 0): ArtworkState => ({
   number,
-  failed: false,
-  loaded: false,
+  status: 'loading',
   attempt,
   epoch,
 });
@@ -38,8 +43,8 @@ const fresh = (number: number, epoch: number, attempt = 0): ArtworkState => ({
  * Per-card artwork state (FR-016, FR-018):
  * - keyed by dex number, so a recycled cell showing another Pokémon starts fresh, and failed
  *   artwork retries when it is shown again;
- * - an unfinished attempt (failed or stalled) from before the latest reconnect restarts
- *   automatically when the connection returns;
+ * - any attempt that is not showing artwork (failed or still loading) and started before the
+ *   latest reconnect restarts automatically when the connection returns;
  * - a per-attempt watchdog turns a load that never settles into a visible, retryable failure.
  */
 export function useArtworkState(number: number): ArtworkController {
@@ -50,30 +55,33 @@ export function useArtworkState(number: number): ArtworkController {
   if (current.number !== number) {
     current = fresh(number, epoch);
     setState(current);
-  } else if (!current.loaded && current.epoch !== epoch) {
+  } else if (current.status !== 'loaded' && current.epoch !== epoch) {
     current = fresh(number, epoch, current.attempt + 1);
     setState(current);
   }
 
-  const { attempt, failed, loaded } = current;
+  const { attempt, status } = current;
 
   useEffect(() => {
-    if (failed || loaded) return;
+    if (status !== 'loading') return;
     const timer = setTimeout(() => {
       setState((s) =>
-        s.number === number && s.attempt === attempt && !s.loaded ? { ...s, failed: true } : s,
+        s.number === number && s.attempt === attempt && s.status === 'loading'
+          ? { ...s, status: 'failed' }
+          : s,
       );
     }, ARTWORK_LOAD_TIMEOUT_MS);
     return () => clearTimeout(timer);
-  }, [number, attempt, failed, loaded]);
+  }, [number, attempt, status]);
+
+  const settle = (next: ArtworkStatus) =>
+    setState((s) => (s.number === number && s.attempt === attempt ? { ...s, status: next } : s));
 
   return {
-    failed,
+    failed: status === 'failed',
     attempt,
-    onLoad: () =>
-      setState((s) => (s.number === number && s.attempt === attempt ? { ...s, loaded: true } : s)),
-    onError: () =>
-      setState((s) => (s.number === number && s.attempt === attempt ? { ...s, failed: true } : s)),
+    onLoad: () => settle('loaded'),
+    onError: () => settle('failed'),
     retry: () => setState((s) => fresh(number, epoch, s.attempt + 1)),
   };
 }
@@ -107,7 +115,7 @@ export function CardArtwork({ number, name, textColor, artwork }: CardArtworkPro
         <Image
           key={artwork.attempt}
           testID={`pokemon-card-${number}-artwork`}
-          source={{ uri: artworkUrl(number) }}
+          source={artworkSource(number)}
           recyclingKey={String(number)}
           cachePolicy="disk"
           contentFit="contain"

@@ -6,7 +6,10 @@ How to run the feature and prove that it meets [spec.md](./spec.md). UI details:
 ## Prerequisites
 
 - Node 24+ / npm 11+ (installed)
-- Expo Go (SDK 58) on a physical Android or iOS phone, on the same Wi-Fi as the PC
+- Expo Go (SDK 58) on a physical Android or iOS phone, on the same Wi-Fi as the PC. Expo Go must be
+  at least the SDK's recommended client version (Android 58.0.6, iOS 58.0.7 at the time of writing);
+  older builds can lack native modules (e.g. `ExpoSQLite`) and crash at start. On the emulator,
+  pressing `a` in `npx expo start` offers to update an outdated Expo Go.
 - Android Studio with an emulator (Pixel, recent API level), and `ANDROID_HOME` set
 
 ## Run

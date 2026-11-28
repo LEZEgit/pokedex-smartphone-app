@@ -80,6 +80,20 @@ describe('artwork recovery (FR-018, research R7/R7b)', () => {
     expect(screen.queryByTestId(RETRY)).toBeNull();
   });
 
+  it('recovers when an already-loaded image later errors (Android re-request) and the connection returns', async () => {
+    await render(<PokemonCard entry={eevee} />);
+    // Shown from cache first…
+    await fireEvent(screen.getByTestId(ARTWORK), 'load', loadEvent());
+    await act(async () => reportConnectivity(false));
+    // …then Android re-requests the displayed image while offline, and it fails.
+    await fireEvent(screen.getByTestId(ARTWORK), 'error', errorEvent());
+    expect(screen.getByTestId(RETRY)).toBeTruthy();
+
+    await act(async () => reportConnectivity(true));
+    expect(screen.getByTestId(ARTWORK)).toBeTruthy();
+    expect(screen.queryByTestId(RETRY)).toBeNull();
+  });
+
   it('does not retry on a reconnect that happened before the failure', async () => {
     await render(<PokemonCard entry={eevee} />);
     await act(async () => reportConnectivity(false));

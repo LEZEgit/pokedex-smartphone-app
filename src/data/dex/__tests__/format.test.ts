@@ -1,4 +1,4 @@
-import { artworkUrl } from '../artwork';
+import { artworkSource, artworkUrl } from '../artwork';
 import { formatDexNumber } from '../format';
 
 describe('formatDexNumber', () => {
@@ -17,5 +17,11 @@ describe('artworkUrl', () => {
     expect(artworkUrl(25)).toBe(
       'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png',
     );
+  });
+});
+
+describe('artworkSource', () => {
+  it('uses a stable disk-cache key per Pokémon', () => {
+    expect(artworkSource(25)).toEqual({ uri: artworkUrl(25), cacheKey: 'official-artwork-25' });
   });
 });

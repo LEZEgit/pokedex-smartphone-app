@@ -109,6 +109,27 @@ Each entry: **Decision**, **Rationale**, **Alternatives considered**. Versions w
   scrolling smooth. Meets FR-016/FR-018 and spec scenarios 6–7.
 - **Alternatives**: React Native `<Image>` (weaker caching, no recycling key).
 
+## R7c. Android: artwork stuck after reconnect (diagnosed on the emulator, 2026-11-29)
+
+- **Symptom**: on Android only, after the connection dropped mid-scroll and returned, some cards
+  stayed on "Tap to retry" even though reconnect auto-retry (R7b) worked on iOS.
+- **Method**: reproduced on the Android emulator via `adb` (airplane-mode toggling, scripted
+  scrolling, screenshots), with Glide verbose logging (`setprop log.tag.Engine VERBOSE`, etc.) and
+  temporary dev-only JS diagnostics; verified with deliberately uncached artwork.
+- **Root cause**: Android re-requests images that are already on screen (e.g. when a recycled cell
+  is re-laid out). If that re-request fails while offline, expo-image fires `onError` *after*
+  `onLoad` for the same attempt. The card state then had `loaded = true` **and** `failed = true`,
+  and the reconnect rule (restart only if not loaded) skipped it forever. iOS does not re-request
+  displayed images, which is why it worked there.
+- **Decision**: artwork state is a single `status: 'loading' | 'loaded' | 'failed'` field, so the two
+  can never coexist; a regression test covers load → error → reconnect.
+- **Rejected after evidence**: rotating artwork hosts (GitHub ↔ jsDelivr mirror) per reconnect, to
+  force fresh connections. It was built and tested, but the logs showed Glide downloading fine after
+  reconnect; stale connections were not the cause. Removed per Principle VI (no unproven complexity).
+- **Environment finding**: the emulator's Expo Go (58.0.5) was older than SDK 58's recommended Android
+  client (58.0.6) and lacked the `ExpoSQLite` native module, crashing the app at start. Expo Go must
+  match the SDK's recommended client version (see quickstart.md).
+
 ## R7b. Connectivity signal (added 2026-11-29)
 
 - **Decision**: `@react-native-community/netinfo` feeds a tiny data-layer module
