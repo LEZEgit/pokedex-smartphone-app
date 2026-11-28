@@ -4,6 +4,7 @@ import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { DataLayerProvider } from '@/data/DataLayerProvider';
+import { GlassSurface } from '@/shared/components/GlassSurface';
 import { useAppTheme } from '@/theme/useAppTheme';
 
 export default function RootLayout() {
@@ -15,7 +16,9 @@ export default function RootLayout() {
         <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
         <Stack
           screenOptions={{
-            headerStyle: { backgroundColor: colors.background },
+            // Liquid Glass header floating over the content (FR-026, research R14).
+            headerTransparent: true,
+            headerBackground: () => <GlassSurface style={styles.headerGlass} />,
             headerTintColor: colors.textPrimary,
             headerShadowVisible: false,
             contentStyle: { backgroundColor: colors.background },
@@ -41,4 +44,13 @@ export default function RootLayout() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  headerGlass: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    borderWidth: 0,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
 });

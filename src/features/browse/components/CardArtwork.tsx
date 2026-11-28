@@ -5,6 +5,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 
 import { ARTWORK_LOAD_TIMEOUT_MS, artworkSource } from '@/data/dex/artwork';
 import { useReconnectEpoch } from '@/data/network/connectivity';
+import { GlassSurface } from '@/shared/components/GlassSurface';
 import { tokens } from '@/theme/tokens';
 import { useAppTheme } from '@/theme/useAppTheme';
 
@@ -89,12 +90,11 @@ export function useArtworkState(number: number): ArtworkController {
 export interface CardArtworkProps {
   number: number;
   name: string;
-  textColor: string;
   artwork: ArtworkController;
 }
 
 /** Lazy, disk-cached official artwork with placeholder and tap-to-retry (research R7, FR-016). */
-export function CardArtwork({ number, name, textColor, artwork }: CardArtworkProps) {
+export function CardArtwork({ number, name, artwork }: CardArtworkProps) {
   const { colors } = useAppTheme();
   const reducedMotion = useReducedMotion();
 
@@ -108,8 +108,10 @@ export function CardArtwork({ number, name, textColor, artwork }: CardArtworkPro
           accessibilityRole="button"
           accessibilityLabel="Artwork unavailable, tap to retry"
           style={styles.retry}>
-          <Text style={[styles.retryGlyph, { color: textColor }]}>↻</Text>
-          <Text style={[styles.retryLabel, { color: textColor }]}>Tap to retry</Text>
+          <GlassSurface interactive style={styles.retryGlass}>
+            <Text style={[styles.retryGlyph, { color: colors.textPrimary }]}>↻</Text>
+            <Text style={[styles.retryLabel, { color: colors.textPrimary }]}>Tap to retry</Text>
+          </GlassSurface>
         </Pressable>
       ) : (
         <Image
@@ -147,6 +149,12 @@ const styles = StyleSheet.create({
     minHeight: tokens.layout.minTouchTarget,
     padding: tokens.spacing.sm,
   },
-  retryGlyph: tokens.typography.heading,
+  retryGlass: {
+    alignItems: 'center',
+    paddingHorizontal: tokens.spacing.lg,
+    paddingVertical: tokens.spacing.sm,
+    borderRadius: tokens.radius.lg,
+  },
+  retryGlyph: tokens.typography.title,
   retryLabel: tokens.typography.caption,
 });

@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { tokens } from '@/theme/tokens';
 import { useAppTheme } from '@/theme/useAppTheme';
 
+import { GlassSurface } from './GlassSurface';
 import { PressableScale } from './PressableScale';
 
 export interface ErrorStateProps {
@@ -33,8 +34,10 @@ export function ErrorState({
         onPress={onRetry}
         accessibilityRole="button"
         accessibilityLabel={retryLabel}
-        style={[styles.button, { backgroundColor: colors.accent }]}>
-        <Text style={[styles.buttonText, { color: colors.onAccent }]}>{retryLabel}</Text>
+        style={styles.buttonWrap}>
+        <GlassSurface interactive style={styles.button}>
+          <Text style={[styles.buttonText, { color: colors.textPrimary }]}>{retryLabel}</Text>
+        </GlassSurface>
       </PressableScale>
     </View>
   );
@@ -50,8 +53,8 @@ const styles = StyleSheet.create({
   },
   title: { ...tokens.typography.title, textAlign: 'center' },
   message: { ...tokens.typography.body, textAlign: 'center' },
+  buttonWrap: { marginTop: tokens.spacing.sm },
   button: {
-    marginTop: tokens.spacing.sm,
     minHeight: tokens.layout.minTouchTarget,
     paddingHorizontal: tokens.spacing.xl,
     borderRadius: tokens.radius.pill,

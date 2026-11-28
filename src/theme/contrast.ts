@@ -30,6 +30,17 @@ export function mix(from: string, to: string, amount: number): string {
   return toHex({ r: a.r + (b.r - a.r) * t, g: a.g + (b.g - a.g) * t, b: a.b + (b.b - a.b) * t });
 }
 
+/** The opaque color seen when `fill` at `alpha` sits over `backdrop` (frosted-glass contrast checks). */
+export function composite(fill: string, alpha: number, backdrop: string): string {
+  return mix(backdrop, fill, alpha);
+}
+
+/** `#RRGGBB` + alpha → `rgba(r, g, b, a)` for React Native styles. */
+export function withAlpha(hex: string, alpha: number): string {
+  const { r, g, b } = parseHex(hex);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
 function channel(c: number): number {
   const s = c / 255;
   return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;

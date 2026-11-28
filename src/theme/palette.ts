@@ -13,6 +13,11 @@ export interface Palette {
   skeletonHighlight: string;
   /** Soft disc behind official artwork; doubles as its loading placeholder (decorative). */
   artworkDisc: string;
+  /** Frosted-glass fallback fill (no blur), drawn at `glassAlpha` (constitution Principle I, R14). */
+  glassFill: string;
+  glassAlpha: number;
+  /** Hairline highlight around glass surfaces. */
+  glassBorder: string;
   accent: string;
   onAccent: string;
   error: string;
@@ -31,6 +36,9 @@ export const palettes: Record<ColorScheme, Palette> = {
     skeleton: '#E4E7EE',
     skeletonHighlight: '#F1F3F7',
     artworkDisc: 'rgba(255, 255, 255, 0.55)',
+    glassFill: '#F7F8FB',
+    glassAlpha: 0.82,
+    glassBorder: 'rgba(255, 255, 255, 0.7)',
     accent: '#C62828',
     onAccent: '#FFFFFF',
     error: '#B3261E',
@@ -45,6 +53,9 @@ export const palettes: Record<ColorScheme, Palette> = {
     skeleton: '#1F232C',
     skeletonHighlight: '#2A2F3A',
     artworkDisc: 'rgba(255, 255, 255, 0.08)',
+    glassFill: '#1A1D24',
+    glassAlpha: 0.86,
+    glassBorder: 'rgba(255, 255, 255, 0.12)',
     accent: '#C62828',
     onAccent: '#FFFFFF',
     error: '#FF8A80',

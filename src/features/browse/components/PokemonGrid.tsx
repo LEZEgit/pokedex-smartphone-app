@@ -15,6 +15,8 @@ export interface PokemonGridProps {
   items: readonly DexEntry[];
   /** Rendered in place of the grid rows when `items` is empty (e.g. the empty state). */
   ListEmptyComponent?: ReactElement | null;
+  /** Space reserved under a floating (glass) header; content scrolls beneath it (FR-026). */
+  topInset?: number;
   /** Optional external handle to the list (e.g. for scroll-to-top from the screen). */
   ref?: RefObject<FlashListRef<DexEntry> | null>;
 }
@@ -31,7 +33,7 @@ const renderItem: ListRenderItem<DexEntry> = ({ item }) => (
  * Recycling grid for 120fps scrolling (research R8, FR-001, FR-004, FR-022).
  * Fixed-height cells, stable keys, module-level render callbacks (no per-render closures).
  */
-export function PokemonGrid({ items, ListEmptyComponent, ref }: PokemonGridProps) {
+export function PokemonGrid({ items, ListEmptyComponent, topInset = 0, ref }: PokemonGridProps) {
   const { width } = useWindowDimensions();
   const numColumns = columnsForWidth(width);
   const reducedMotion = useReducedMotion();
@@ -60,7 +62,8 @@ export function PokemonGrid({ items, ListEmptyComponent, ref }: PokemonGridProps
       ListEmptyComponent={ListEmptyComponent}
       keyboardDismissMode="on-drag"
       keyboardShouldPersistTaps="handled"
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, { paddingTop: styles.content.paddingVertical + topInset }]}
+      scrollIndicatorInsets={{ top: topInset }}
     />
   );
 }

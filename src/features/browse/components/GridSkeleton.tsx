@@ -6,7 +6,7 @@ import { tokens } from '@/theme/tokens';
 import { columnsForWidth } from '../logic/columns';
 
 /** A screenful of card-sized placeholders using the real grid math, so nothing shifts (FR-015). */
-export function GridSkeleton() {
+export function GridSkeleton({ topInset = 0 }: { topInset?: number }) {
   const { width, height } = useWindowDimensions();
   const columns = columnsForWidth(width);
   const { cardHeight, gridGap } = tokens.layout;
@@ -19,7 +19,7 @@ export function GridSkeleton() {
       accessible
       accessibilityLabel="Loading Pokémon"
       accessibilityState={{ busy: true }}
-      style={styles.container}>
+      style={[styles.container, { paddingTop: styles.container.paddingVertical + topInset }]}>
       {cells.map((i) => (
         <View key={i} style={[styles.cell, { width: `${100 / columns}%` }]}>
           <Skeleton style={styles.card} />

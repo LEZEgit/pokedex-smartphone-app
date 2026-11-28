@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { tokens } from '@/theme/tokens';
 import { useAppTheme } from '@/theme/useAppTheme';
 
+import { GlassSurface } from './GlassSurface';
 import { PressableScale } from './PressableScale';
 
 export interface EmptyStateProps {
@@ -23,9 +24,10 @@ export function EmptyState({ message, actionLabel, onAction, testID, actionTestI
         testID={actionTestID}
         onPress={onAction}
         accessibilityRole="button"
-        accessibilityLabel={actionLabel}
-        style={[styles.button, { borderColor: colors.border, backgroundColor: colors.surface }]}>
-        <Text style={[styles.buttonText, { color: colors.textPrimary }]}>{actionLabel}</Text>
+        accessibilityLabel={actionLabel}>
+        <GlassSurface interactive style={styles.button}>
+          <Text style={[styles.buttonText, { color: colors.textPrimary }]}>{actionLabel}</Text>
+        </GlassSurface>
       </PressableScale>
     </View>
   );
@@ -43,7 +45,6 @@ const styles = StyleSheet.create({
     minHeight: tokens.layout.minTouchTarget,
     paddingHorizontal: tokens.spacing.xl,
     borderRadius: tokens.radius.pill,
-    borderWidth: StyleSheet.hairlineWidth,
     alignItems: 'center',
     justifyContent: 'center',
   },

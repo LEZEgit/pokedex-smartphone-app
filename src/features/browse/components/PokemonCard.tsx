@@ -40,7 +40,7 @@ export const PokemonCard = memo(function PokemonCard({ entry }: PokemonCardProps
       onPress={artwork.failed ? artwork.retry : undefined}
       style={[styles.card, { backgroundColor: colors.cardTint }]}>
       <Text style={[styles.number, { color: colors.onCardText }]}>{formatDexNumber(entry.number)}</Text>
-      <CardArtwork number={entry.number} name={entry.name} textColor={colors.onCardText} artwork={artwork} />
+      <CardArtwork number={entry.number} name={entry.name} artwork={artwork} />
       <Text style={[styles.name, { color: colors.onCardText }]} numberOfLines={1} ellipsizeMode="tail">
         {entry.name}
       </Text>
