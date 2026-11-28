@@ -20,9 +20,17 @@ data from PokéAPI. It is a portfolio project whose primary goal is polished, hi
   decorative motion that delays the user is not allowed.
 - Light and dark themes MUST be supported from the first screen built. Every new component MUST
   render correctly in both themes before it is considered done.
+- **Visual language: Liquid Glass.** The floating controls and navigation layer (headers, search
+  bar, filter controls and chips, sheets, and buttons that float over content) MUST be drawn with
+  the one shared glass surface component: native Liquid Glass where the OS supports it (iOS 26+),
+  and a frosted translucent fallback without blur everywhere else (Android, older iOS).
+  Content, such as Pokémon cards, MUST stay opaque, and glass MUST NOT be stacked on glass.
 
 **Rationale**: The project exists to showcase UI craft. Modern devices ship 120Hz displays, so
-60fps is the floor, not the goal. Tokens keep the design consistent as features grow.
+60fps is the floor, not the goal. Tokens keep the design consistent as features grow. Limiting
+glass to the controls layer follows platform design guidance, keeps content legible, and keeps
+the 120fps budget: one shared component means one place to get the look, fallback and
+accessibility right.
 
 ### II. Accessibility by Default
 
@@ -32,9 +40,14 @@ data from PokéAPI. It is a portfolio project whose primary goal is polished, hi
 - When the OS reduced-motion setting is enabled, non-essential animations MUST be disabled or
   replaced with simple fades.
 - Touch targets MUST be at least 44×44 pt.
+- Text and icons drawn on glass MUST meet 4.5:1 contrast against the frosted fallback surface
+  composited over both the lightest and the darkest possible backdrop.
+- When the OS Reduce Transparency setting is on, glass surfaces MUST render opaque.
 
 **Rationale**: A beautiful UI that some users cannot use is not high quality. Type-colored
-backgrounds make contrast a real risk, so it is a principle and not an afterthought.
+backgrounds make contrast a real risk, so it is a principle and not an afterthought. Glass is
+see-through, so its contrast is checked against the worst backdrop it can float over, and users
+who ask the OS for less transparency get solid surfaces.
 
 ### III. Strict Type Safety
 
@@ -93,6 +106,8 @@ justification keeps the stack small and deliberate.
 - **High refresh rate**: App configuration MUST opt into high refresh rates where a platform
   requires it (e.g. iOS ProMotion's `CADisableMinimumFrameDurationOnPhone`), so that
   Principle I is achievable in release builds.
+- **Glass**: `expo-glass-effect` (part of the Expo template) is the only glass implementation.
+  Blur libraries are not used.
 - **Assets & IP**: Pokémon names, data, and artwork come from PokéAPI and are used for a
   non-commercial portfolio project only. The app MUST NOT be published to app stores in this
   form.
@@ -131,4 +146,4 @@ justification keeps the stack small and deliberate.
 - **Compliance**: every plan's Constitution Check and every feature's quality gates are where
   compliance is verified. Complexity or deviations MUST be justified in writing.
 
-**Version**: 1.0.0 | **Ratified**: 2026-11-28 | **Last Amended**: 2026-11-28
+**Version**: 1.1.0 | **Ratified**: 2026-11-28 | **Last Amended**: 2026-11-29
