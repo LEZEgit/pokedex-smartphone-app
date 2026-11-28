@@ -1,0 +1,169 @@
+# Research: Browse Pokémon (001)
+
+**Date**: 2026-11-28 · **Spec**: [spec.md](./spec.md) · **Plan**: [plan.md](./plan.md)
+
+Each entry: **Decision**, **Rationale**, **Alternatives considered**. Versions were checked on npm on
+2026-11-28. Exact versions are pinned by `npx expo install` so they match the Expo SDK.
+
+## R1. App framework and SDK
+
+- **Decision**: Expo SDK 58 (React Native 0.88, React 19.3), managed workflow, TypeScript strict.
+  Start from the default `create-expo-app` template and strip the example screens.
+- **Rationale**: Fixed by the constitution. SDK 58 is the current `latest` and is supported by the
+  store version of Expo Go, so it runs on Anish's phone with no native build.
+- **Alternatives**: SDK 57 (older, no benefit); bare React Native (loses Expo Go, more setup).
+
+## R2. Data strategy: how to get all 1,025 Pokémon for grid, search and filters
+
+- **Decision**: Build a compact **Dex index** on first launch from PokéAPI REST:
+  1. `GET /api/v2/pokemon-species?limit=1025` → number + slug for #1–#1025 (verified: 76 KB, count = 1025).
+  2. `GET /api/v2/type/{name}` for the 18 canonical types, in parallel (verified: ~21 KB each). Each
+     lists `{ slot, pokemon: { name, url } }`. Entries whose URL id is > 1025 are alternate forms and
+     are dropped. `slot` gives type order (1 = primary).
+  3. Merge into ~1,025 `DexEntry` records (number, slug, display name, types, generation, search key).
+  The whole index is persisted on the device. Artwork is loaded lazily per card.
+- **Rationale**: Search and filters must cover the whole Pokédex (FR-009, FR-013), so a full index is
+  needed regardless. 19 parallel requests (~450 KB) once, then a ~60 KB stored index, makes every later
+  launch instant and fully searchable offline. Approved by the owner, and the spec was amended (see
+  Clarifications → Plan-phase amendment).
+- **Alternatives**:
+  - *Page-by-page network loading + separate index*: downloads the same data twice and adds code;
+    violates Principle VI. Rejected.
+  - *1,025 × `/pokemon/{id}` calls*: far too many requests; violates PokéAPI fair use. Rejected.
+  - *PokéAPI GraphQL (one query)*: beta endpoint with a strict hourly rate limit, and an extra schema
+    to type. Rejected for reliability; can be revisited.
+  - *Index bundled into the app at build time*: data only updates on rebuild, and the spec's
+    initial-load states become dead code. Rejected.
+- **Excluded types**: the API also returns `stellar`, `unknown` and `shadow` (verified). Only the 18
+  canonical types are requested.
+
+## R3. Display names
+
+- **Decision**: Derive display names from species slugs: split on `-`, capitalize each part, join
+  with spaces. Then apply an **override map** for the names that rule gets wrong:
+  `nidoran-f→Nidoran♀`, `nidoran-m→Nidoran♂`, `mr-mime→Mr. Mime`, `mime-jr→Mime Jr.`,
+  `mr-rime→Mr. Rime`, `ho-oh→Ho-Oh`, `porygon-z→Porygon-Z`, `type-null→Type: Null`,
+  `jangmo-o→Jangmo-o`, `hakamo-o→Hakamo-o`, `kommo-o→Kommo-o`, `wo-chien→Wo-Chien`,
+  `chien-pao→Chien-Pao`, `ting-lu→Ting-Lu`, `chi-yu→Chi-Yu`, `farfetchd→Farfetch'd`,
+  `sirfetchd→Sirfetch'd`, `flabebe→Flabébé`. The default rule already handles `tapu-koko → Tapu Koko`,
+  `iron-treads → Iron Treads`, etc. (39 hyphenated species verified).
+- **Rationale**: Fetching `/pokemon-species/{id}` for official English names would cost 1,025 requests.
+  The override list is small, static and unit-testable.
+- **Alternatives**: per-species name requests (rejected: volume); GraphQL names (rejected in R2).
+
+## R4. Search matching
+
+- **Decision**: Precompute `searchKey` per entry: Unicode NFD → strip diacritics → lowercase → remove
+  every character that is not `a–z` or `0–9` (this drops spaces, punctuation, `♀`/`♂`). Normalize the
+  query the same way. A query that is all digits after removing a leading `#` matches `number`
+  exactly (leading zeros ignored). Otherwise it is a substring match on `searchKey`. Results keep dex order.
+  Run filtering on React 19's `useDeferredValue(query)` instead of a timer debounce.
+- **Rationale**: Meets FR-007/FR-008 and spec examples (`mr mime`, `farfetchd`, `nidoran`, `#25`).
+  Filtering 1,025 in-memory records takes well under 1 ms, and `useDeferredValue` keeps typing
+  responsive while always rendering the latest input (FR-010, edge case "rapid typing", SC-003).
+- **Alternatives**: fuzzy search library (new dependency; not required by spec); 300 ms debounce
+  (adds lag and the risk of stale results).
+
+## R5. Generations
+
+- **Decision**: Static table of dex ranges: I 1–151 (Kanto), II 152–251 (Johto), III 252–386 (Hoenn),
+  IV 387–493 (Sinnoh), V 494–649 (Unova), VI 650–721 (Kalos), VII 722–809 (Alola),
+  VIII 810–905 (Galar), IX 906–1025 (Paldea).
+- **Rationale**: Ranges are fixed historical facts and the spec is bounded at 1,025. Saves 9 requests.
+- **Alternatives**: `/generation/{id}` requests (unnecessary network traffic for constant data).
+
+## R6. Server state, caching and persistence
+
+- **Decision**: **TanStack Query v5** for the index query, with
+  `@tanstack/react-query-persist-client` + `@tanstack/query-async-storage-persister`, storing to
+  **`expo-sqlite/kv-store`** (an AsyncStorage-compatible key-value store that ships with Expo and runs
+  in Expo Go). Index query: `staleTime: Infinity`, persisted `maxAge` ≈ 1 year, and a `buster` string
+  tied to an `INDEX_SCHEMA_VERSION` constant so a data-shape change discards old caches.
+  A partially built index (any type request failed) is treated as an error and never persisted.
+- **Rationale**: Principle IV requires one cached data layer with explicit loading/error states.
+  TanStack Query provides status, retry, request de-duplication and persistence, and feature 002
+  (detail screen, many per-Pokémon requests) will reuse it heavily.
+- **Alternatives**:
+  - *Hand-written fetch + AsyncStorage cache*: fewer packages, but we would rebuild retry, status and
+    de-duplication logic and then rebuild it again for 002. Rejected.
+  - *react-native-mmkv*: faster, but needs a custom dev build (not in Expo Go). Revisit later.
+  - *@react-native-async-storage/async-storage*: works, but `expo-sqlite/kv-store` is first-party Expo.
+
+## R7. Images
+
+- **Decision**: **`expo-image`** with `cachePolicy="disk"` (persists across restarts, FR-020),
+  `recyclingKey={number}` (correct with list recycling), `transition` 150 ms fade (0 with reduced
+  motion), and a sized placeholder. Artwork URL:
+  `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/{id}.png`
+  (verified 200 OK, ~118 KB, 475×475, about 3× a 150 pt card). On error, show a neutral placeholder;
+  retry by bumping a per-card retry key on tap or when the card is recycled back into view.
+- **Rationale**: Included in the default Expo template; built-in disk cache and downscaling keep
+  scrolling smooth. Meets FR-016/FR-018 and spec scenarios 6–7.
+- **Alternatives**: React Native `<Image>` (weaker caching, no recycling key).
+
+## R8. Grid performance at 120fps
+
+- **Decision**: **`@shopify/flash-list` v2** with fixed-height cards, `numColumns` computed from window
+  width (`clamp(floor(width / 150), 2, 6)` → 2 on phones, 3–4 on tablets, FR-004), and memoized card
+  components without inline object/closure props. All animations (press scale, skeleton shimmer, image
+  fade) run on the UI thread via **Reanimated 4** (in the template). The iOS 120Hz opt-in
+  `CADisableMinimumFrameDurationOnPhone: true` goes in `app.json` → `ios.infoPlist`.
+- **Rationale**: Principle I sets a 120fps target. FlashList recycles views, so it stays smooth across
+  1,025 image cards where `FlatList` drops frames. Reanimated keeps motion off the JS thread.
+- **Alternatives**: `FlatList` (built in, but drops frames with large image grids: the main reason for
+  this dependency); `@legendapp/list` (promising, smaller community; revisit if FlashList falls short).
+- **Known limitation**: Expo Go is a prebuilt app, so our iOS 120Hz flag does not apply inside it.
+  Real 120fps verification uses a development build (`npx expo run:android` locally; iOS via EAS
+  later). See [quickstart.md](./quickstart.md).
+
+## R9. Filter bottom sheet
+
+- **Decision**: Use an **Expo Router route presented as a native form sheet**
+  (`presentation: 'formSheet'`, `sheetAllowedDetents`, grabber visible). Browse query state lives in a
+  React context provided by the root layout, so the sheet and the grid share it and the grid updates
+  live behind the sheet (FR-014a).
+- **Rationale**: No new dependency (react-native-screens is already part of Expo Router), and a truly
+  native sheet feel on both platforms, with swipe-down and tap-outside dismissal.
+- **Alternatives**: `@gorhom/bottom-sheet` v5 (mature and consistent, but an extra dependency).
+  **Fallback**: if the Android form sheet fails acceptance scenario US3-7 during the first implementation
+  task, switch to `@gorhom/bottom-sheet` and record the justification in this plan.
+
+## R10. Browse query state and session persistence
+
+- **Decision**: `BrowseQueryProvider` (React context + `useReducer`) at the root layout holds
+  `{ text, types[≤2], generation | null }`. A pure function `applyBrowseQuery(index, query)` produces
+  the visible list. The browse screen stays mounted in the stack, so scroll position survives
+  navigation (FR-021). State is not persisted across restarts (spec Assumptions).
+- **Rationale**: Tiny state, two consumers; no state library needed (Principle VI).
+- **Alternatives**: Zustand (extra dependency for no gain); URL search params (awkward for live sheet
+  updates).
+
+## R11. Theming, contrast and reduced motion
+
+- **Decision**: `src/theme/` holds design tokens (color, spacing, type scale, radius, motion) for light
+  and dark palettes, selected with `useColorScheme()` (follows the system, live, FR-023). The 18 type
+  base colors are tokens, and card tint and chip colors are derived per theme. A small
+  `contrastRatio()` (WCAG 2.x relative luminance) utility drives a **unit test asserting ≥ 4.5:1 for
+  every type × theme × text role**, so SC-005 contrast is enforced automatically. Reduced motion uses
+  Reanimated's `useReducedMotion()` / `ReduceMotion.System` (FR-025).
+- **Rationale**: Principles I–II; contrast on colored cards is the highest accessibility risk, so it
+  is tested rather than eyeballed.
+- **Alternatives**: NativeWind/Tamagui (extra dependency and a learning curve; plain `StyleSheet` +
+  tokens is enough).
+
+## R12. Testing
+
+- **Decision**: `jest-expo` preset + `@testing-library/react-native`. The data layer exposes a
+  `PokeApiClient` interface; tests inject a fake client backed by fixture JSON, so no real network is
+  used (Principle V). Unit tests: normalization, search, filters, display names, index merge, column
+  count, contrast. Component tests: browse screen loading / loaded / empty / error, filter sheet.
+- **Rationale**: Standard Expo testing stack; dependency injection keeps tests fast and deterministic.
+- **Alternatives**: MSW for network mocking (another dependency; injection is simpler); Maestro E2E
+  (useful later, out of scope now).
+
+## R13. API response validation
+
+- **Decision**: Raw PokéAPI responses are typed as `unknown` at the fetch boundary and narrowed by small
+  hand-written type guards in `src/data/pokeapi/guards.ts` before mapping to domain types.
+- **Rationale**: Principle III (no `any`, narrow untrusted data) without adding a schema library.
+- **Alternatives**: Zod/Valibot (nicer API, but a new dependency for three small response shapes).

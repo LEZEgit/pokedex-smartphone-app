@@ -18,15 +18,20 @@
 - Q: Where should the type and generation filter controls live on the browse screen? → A: In a bottom sheet opened from a Filter button next to the search field; active filters also appear as removable chips above the grid.
 - Q: How many card columns should the grid show on a typical phone held upright? → A: 2 columns on phones in portrait; more columns on wider screens (3–4 on tablets), with cards never narrower than about 150 pt.
 
+### Plan-phase amendment 2026-11-28
+
+- Q: Search and filters need an index of all 1,025 Pokémon anyway, so should the grid still load Pokémon page by page from the network? → A: No. The app loads a compact index of all 1,025 Pokémon (number, name, types) in one initial load and stores it on the device. The whole grid is then available; only each card's official artwork loads as it scrolls into view. Mid-scroll network failures affect artwork only (per-card placeholder with retry).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Browse the Pokédex grid (Priority: P1)
 
 A fan opens the app and immediately sees a grid of Pokémon cards in National Pokédex order.
 Each card shows the Pokémon's official artwork, its national dex number, its name, and chips for each of
-its types, with the card's background tinted by the Pokémon's primary type. As the fan scrolls
-down, more Pokémon appear automatically until the end of the Pokédex is reached. While content
-is loading, or if loading fails, the screen clearly says so and offers a way to try again.
+its types, with the card's background tinted by the Pokémon's primary type. After a single
+initial load, the fan can scroll smoothly through the entire Pokédex, with each Pokémon's
+artwork appearing as its card comes into view. While content is loading, or if loading fails,
+the screen clearly says so and offers a way to try again.
 
 **Why this priority**: This is the core of the app and the first impression. Without the grid,
 search and filters have nothing to act on. On its own it already delivers a usable, enjoyable
@@ -45,17 +50,19 @@ when expected.
    official artwork, the dex number formatted as `#` plus four digits (e.g. `#0025`), the name, and one
    chip per type in the Pokémon's own type order, and the card is tinted with its primary
    type's color.
-3. **Given** the user has scrolled near the end of the loaded cards, **When** more Pokémon
-   exist, **Then** the next set loads automatically with a small loading indicator at the
-   bottom, without the list jumping or the user losing their place.
-4. **Given** the user has reached the last Pokémon in the Pokédex, **When** they keep
-   scrolling, **Then** no further loading is attempted and an end-of-list marker is shown.
+3. **Given** the initial load has finished, **When** the user scrolls quickly through the grid,
+   **Then** every card's number, name, and type chips are visible immediately, and each card's
+   artwork fades in (or appears instantly with reduced motion) as it loads, without the list
+   jumping or the user losing their place.
+4. **Given** the user has reached #1025, the last Pokémon in the Pokédex, **When** they keep
+   scrolling, **Then** an end-of-list marker is shown.
 5. **Given** there is no connection and nothing has been loaded before, **When** the browse
    screen opens, **Then** a full-screen error explains the problem and offers a Retry action
    that, once the connection is back, loads the grid.
-6. **Given** some cards are already loaded, **When** loading the next set fails, **Then** the
-   already-loaded cards stay visible and an inline error with a Retry action appears at the
-   bottom of the list.
+6. **Given** the grid is showing and the connection drops, **When** the user scrolls to cards
+   whose artwork has never been loaded, **Then** those cards show a neutral placeholder while
+   their number, name, and types stay visible, and the artwork loads automatically when the
+   card is shown again after the connection returns (or when the user taps the placeholder).
 7. **Given** a Pokémon's official artwork is missing or fails to load, **When** its card is shown,
    **Then** a neutral placeholder image is displayed instead and the rest of the card is
    unaffected.
@@ -141,9 +148,10 @@ without search text, and confirm the grid shows exactly the expected Pokémon.
 - **Whitespace-only search**: treated as no search.
 - **Number outside the Pokédex range** (e.g. `0` or `9999`): treated as a normal no-match.
 - **Connection lost mid-session**: everything already loaded remains browsable, searchable, and
-  filterable; only new loads show an error.
-- **Relaunch while offline**: the grid shows every Pokémon stored from earlier sessions without
-  a full-screen error; scrolling past them shows the inline load-more error with Retry.
+  filterable; only artwork that was never loaded shows the placeholder.
+- **Relaunch while offline**: if the index was stored in an earlier session, the full grid of
+  1,025 Pokémon appears without any error; artwork seen before is shown, and artwork never
+  seen shows the placeholder.
 - **Slow connection**: placeholder cards keep their final size so the layout does not shift
   when real content arrives.
 - **Long names** (e.g. Fletchinder, Crabominable): name stays readable without overlapping the
@@ -169,8 +177,9 @@ without search text, and confirm the grid shows exactly the expected Pokémon.
   chip MUST show the type's name as text (color is never the only indicator).
 - **FR-004**: The grid MUST show 2 columns on phones in portrait and add columns as the screen
   widens (3–4 on tablets, more on larger screens), keeping every card at least ~150 pt wide.
-- **FR-005**: The grid MUST load additional Pokémon automatically as the user nears the end
-  of the loaded set, and MUST stop once the full Pokédex has been loaded.
+- **FR-005**: The number, name, and types of all 1,025 Pokémon MUST be obtained in a single
+  initial load. Each card's artwork MUST be loaded only when the card is about to come into
+  view, and an end-of-list marker MUST follow the last card.
 - **FR-006**: Cards MUST be tappable with visible press feedback. (Where a tap navigates is
   defined by the Pokémon detail feature.)
 
@@ -205,17 +214,19 @@ without search text, and confirm the grid shows exactly the expected Pokémon.
 
 - **FR-015**: During the initial load, the screen MUST show placeholder cards matching the
   size of real cards.
-- **FR-016**: While loading more Pokémon, a loading indicator MUST appear at the end of the
-  list.
+- **FR-016**: While a card's artwork is loading, the card MUST show a lightweight placeholder
+  in the artwork area, without changing the card's size.
 - **FR-017**: When the initial load fails, a full-screen error MUST explain the problem in
   plain language and offer a Retry action.
-- **FR-018**: When loading more fails, already-loaded cards MUST remain visible and an inline
-  error with Retry MUST appear at the end of the list.
+- **FR-018**: When a card's artwork fails to load, the card MUST show a neutral placeholder
+  while keeping its number, name, and types visible, and MUST retry loading when the card is
+  shown again or when the user taps the placeholder.
 - **FR-019**: When search and/or filters match nothing, an empty state MUST say so and offer a
   one-tap action to clear the search and filters.
-- **FR-020**: Previously loaded Pokémon (list data and images) MUST be stored on the device
-  and remain browsable, searchable, and filterable when offline, including after the app is
-  closed and reopened. Only Pokémon never loaded before may show an error while offline.
+- **FR-020**: Once loaded, the index of all 1,025 Pokémon and every artwork image already shown
+  MUST be stored on the device, so the full grid stays browsable, searchable, and filterable
+  offline, including after the app is closed and reopened. Artwork never loaded before shows
+  the placeholder while offline.
 - **FR-021**: Search text, active filters, and scroll position MUST persist for the session
   when the user navigates away from and back to the browse screen.
 
@@ -270,8 +281,9 @@ without search text, and confirm the grid shows exactly the expected Pokémon.
   of scope.
 - **Persistence**: search text and filters are kept for the session only and reset when the
   app is restarted.
-- **Offline**: there is no "download everything" mode; content the user has already loaded is
-  kept on the device across restarts (FR-020). Since Pokédex data rarely changes, stored data
+- **Offline**: the compact index of all 1,025 Pokémon is kept on the device after the first
+  successful load; artwork is kept only for cards the user has actually seen (there is no
+  "download all artwork" mode) (FR-020). Since Pokédex data rarely changes, stored data
   is treated as long-lived and is not proactively expired during normal use.
 - **Detail view**: tapping a card is in scope only as press feedback. Navigation to a detail
   screen is delivered by the separate Pokémon detail feature (002).
