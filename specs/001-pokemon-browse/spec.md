@@ -28,6 +28,11 @@
 
 - Q: After the connection drops mid-scroll and returns, some cards stayed blank (no artwork, no retry) even after reloading. How must artwork recover? → A: A download that neither loads nor fails within 15 seconds counts as failed (placeholder + retry), so no card stays blank indefinitely; and failed artwork retries automatically as soon as the connection returns, without scrolling or tapping.
 
+### Liquid Glass amendment 2026-11-29 (constitution v1.1.0)
+
+- Q: Which parts of FandomDex should be Liquid Glass? → A: The floating controls layer only (header, search bar, filter button, active-filter chips, filter sheet, and buttons such as Retry, Clear and artwork retry). Cards stay solid, type-tinted content and scroll underneath the glass.
+- Q: What should glass look like where native Liquid Glass is not available (Android, iOS < 26)? → A: A frosted translucent surface (no blur) with a light highlight border.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Browse the Pokédex grid (Priority: P1)
@@ -172,6 +177,10 @@ without search text, and confirm the grid shows exactly the expected Pokémon.
   tints and text remain legible.
 - **Reduced motion enabled**: loading shimmer and list animations are replaced with static or
   simple fade alternatives.
+- **Reduce Transparency enabled** (iOS): every glass surface renders as an opaque surface; layout and
+  labels are unchanged.
+- **Scrolling under the header**: cards scroll underneath the glass header and stay legible through
+  it; the first card is never hidden behind the header at rest.
 
 ## Requirements *(mandatory)*
 
@@ -252,6 +261,14 @@ without search text, and confirm the grid shows exactly the expected Pokémon.
   clear actions) MUST have an accessible label, and touch targets MUST be at least 44×44 pt.
 - **FR-025**: When the device's reduced-motion setting is on, non-essential animations MUST be
   disabled or replaced with simple fades.
+- **FR-026**: The floating controls layer (the screen header, the search bar, the filter button,
+  active-filter chips, the filter sheet, and buttons such as Retry, Clear and artwork retry) MUST
+  use the app's glass surface: native Liquid Glass on iOS 26+ and a frosted translucent surface
+  elsewhere. Cards and the grid MUST stay opaque, and the grid MUST scroll underneath the glass
+  header.
+- **FR-027**: Text and icons on glass MUST meet 4.5:1 contrast against the frosted surface over
+  both the lightest and the darkest possible backdrop, and when the OS Reduce Transparency
+  setting is on, every glass surface MUST render opaque.
 
 ### Key Entities *(include if feature involves data)*
 

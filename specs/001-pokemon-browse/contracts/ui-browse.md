@@ -39,6 +39,11 @@ English (spec Assumptions). `testID`s are stable identifiers for tests and are n
 
 ## Visual rules
 
+- **Liquid Glass (FR-026)**: header, search bar, filter button, active-filter chips, filter sheet,
+  and the Retry / Clear / artwork-retry buttons are drawn with `GlassSurface` (native glass on iOS
+  26+, frosted elsewhere, opaque with Reduce Transparency). Cards and the grid are opaque and scroll
+  underneath the glass header.
+
 - Card: fixed height; artwork area square; dex number `#0000` format; name single line with
   ellipsis; up to 2 type chips; background = primary type tint for the current theme.
 - Text and chip contrast ≥ 4.5:1 in both themes (enforced by unit test, see research R11).

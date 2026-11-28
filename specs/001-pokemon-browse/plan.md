@@ -61,6 +61,9 @@ All Technical Context unknowns are resolved in [research.md](./research.md) (R1�
 | IV. Single Cached Data Layer | One data module; no `fetch` in UI; caching; explicit loading/error/empty; caching image component; fair use | ✅ | ✅ | contracts/data-layer.md (only UI surface); R6 TanStack Query + persistence; R7 expo-image; 19 requests once |
 | V. Tested Features | Unit tests for logic; component tests for loading/loaded/empty/error; no real network | ✅ | ✅ | R12; injected `PokeApiClient` fake; test list in Project Structure |
 | VI. Simplicity & Justified Dependencies | Every new runtime dependency justified; built-ins preferred; YAGNI | ✅ | ✅ | Dependency Justification table; built-ins chosen for sheet (R9), state (R10), validation (R13), search (R4) |
+| I. Liquid Glass (v1.1.0) | Controls layer uses the one shared glass surface; content opaque; no glass on glass | ✅ | ✅ | R14 `GlassSurface`; FR-026; ui-browse.md visual rules |
+| II. Glass accessibility (v1.1.0) | Text/icons on glass ≥ 4.5:1 over lightest + darkest backdrop; Reduce Transparency → opaque | ✅ | ✅ | R14 composite contrast test; `useReduceTransparency`; FR-027 |
+| Constraints: glass implementation | `expo-glass-effect` only; no blur libraries | ✅ | ✅ | R14 (template dependency, no new package) |
 | Constraints: high refresh opt-in | iOS `CADisableMinimumFrameDurationOnPhone` in app config | ✅ | ✅ | R8; set in `app.json` |
 | Workflow gates | Quality gates 1–5 runnable | ✅ | ✅ | quickstart.md |
 
@@ -139,7 +142,9 @@ src/
 │   ├── typeColors.ts             # 18 base colors + per-theme tint/chip/text derivation
 │   ├── contrast.ts               # WCAG contrast ratio
 │   └── useAppTheme.ts            # useColorScheme → theme object
-└── shared/components/            # PressableScale, Skeleton, ErrorState, EmptyState
+└── shared/
+    ├── components/               # PressableScale, Skeleton, ErrorState, EmptyState, GlassSurface
+    └── hooks/useReduceTransparency.ts
 
 # Tests are colocated in __tests__/ next to the code they cover, but NEVER inside src/app/
 # (Expo Router treats every file there as a route; screen tests target features/browse/BrowseScreen):

@@ -143,6 +143,27 @@ Each entry: **Decision**, **Rationale**, **Alternatives considered**. Versions w
 - **Alternatives**: periodic retry with backoff (no dependency, but retries blindly and recovers
   slower); polling a URL (wasteful, violates fair use).
 
+## R14. Liquid Glass controls layer (added 2026-11-29, constitution v1.1.0)
+
+- **Decision**: one shared `GlassSurface` component (`src/shared/components/GlassSurface.tsx`) picks a
+  mode at render time:
+  1. **opaque** when Reduce Transparency is on (`AccessibilityInfo`, iOS): `palette.surface` + border;
+  2. **native** when `isLiquidGlassAvailable()` (iOS 26+): `expo-glass-effect` `GlassView`
+     (`glassEffectStyle="regular"`, `isInteractive` for pressable controls, `colorScheme` from theme);
+  3. **frosted** otherwise: `palette.glassFill` at `palette.glassAlpha` + hairline `glassBorder`
+     highlight, no blur.
+  The header uses `headerTransparent` with `GlassSurface` as `headerBackground`; the grid pads its
+  content by `useHeaderHeight()` so cards scroll underneath the glass.
+- **Contrast (Principle II)**: a `composite()` helper alpha-blends the frosted fill over pure white and
+  pure black (the extreme backdrops); a unit test asserts every text/icon role on glass meets 4.5:1
+  over both. Native Liquid Glass manages legibility itself; we use the same semantic text colors.
+- **Rationale**: `expo-glass-effect` ships with the template (no new dependency); a single component
+  keeps the look, fallback and accessibility in one place (Principle I).
+- **Alternatives**: `expo-blur` for real Android blur (rejected by the owner: dependency + GPU cost at
+  120fps); glass cards (rejected: contrast cannot be guaranteed, and 1,025 glass views risk frames).
+- **Limitation**: real Liquid Glass is only visible on an iPhone running iOS 26+; Android and the
+  emulator show the frosted fallback by design.
+
 ## R8. Grid performance at 120fps
 
 - **Decision**: **`@shopify/flash-list` v2** with fixed-height cards, `numColumns` computed from window
