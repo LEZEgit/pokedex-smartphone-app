@@ -90,7 +90,7 @@ independently.
 - [X] T038 [P] Implement `ErrorState` (title, plain-language message, Retry button; props for testIDs) in `src/shared/components/ErrorState.tsx` (FR-017)
 - [X] T039 [P] Implement `EmptyState` (message + one action button; props for testIDs) in `src/shared/components/EmptyState.tsx` (FR-019)
 - [X] T040 Wire the root layout: `GestureHandlerRootView` → `DataLayerProvider` → themed `Stack` (header styled from `useAppTheme`, status bar follows the scheme) in `src/app/_layout.tsx`
-- [ ] T041 Spike to address risk R9 (before any UI depends on it): register a `filters` route in the root `Stack` with `presentation: 'formSheet'`, `sheetAllowedDetents: tokens.layout.filterSheetDetents`, `sheetGrabberVisible: true`, plus a placeholder `src/app/filters.tsx`; verify open, swipe-down and tap-outside dismissal on the Android emulator and the phone. If it fails, switch to `@gorhom/bottom-sheet` and record the justification in plan.md "Dependency Justification" before continuing. Edit `src/app/_layout.tsx`
+- [X] T041 Spike to address risk R9 (before any UI depends on it): register a `filters` route in the root `Stack` with `presentation: 'formSheet'`, `sheetAllowedDetents: tokens.layout.filterSheetDetents`, `sheetGrabberVisible: true`, plus a placeholder `src/app/filters.tsx`; verify open, swipe-down and tap-outside dismissal on the Android emulator and the phone. If it fails, switch to `@gorhom/bottom-sheet` and record the justification in plan.md "Dependency Justification" before continuing. Edit `src/app/_layout.tsx`
 
 **Checkpoint**: `npm run typecheck`, `npx expo lint` and `npx jest` pass. The data layer builds and persists the index. User stories can begin.
 
