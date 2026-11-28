@@ -1,0 +1,282 @@
+# Feature Specification: Browse Pokémon
+
+**Feature Branch**: `001-pokemon-browse`
+
+**Created**: 2026-11-28
+
+**Status**: Draft
+
+**Input**: User description: "Browse Pokémon: users can scroll a grid of all Pokémon, where each card shows the sprite, national dex number, name, and type chips, with the card tinted by its primary type. The list loads more as the user scrolls. Users can search by name or number and filter by one or more types and by generation. The screen shows clear loading, empty-result, and error states (with retry). Goal: let a fan find any Pokémon within a few seconds and enjoy browsing."
+
+## Clarifications
+
+### Session 2026-11-28
+
+- Q: Should Pokémon you've already loaded still show up if you close the app and reopen it with no internet connection? → A: Yes. Loaded Pokémon (list data and images) persist on the device across app restarts; only never-loaded Pokémon show an error when offline.
+- Q: Which image should each card in the grid show: the small pixel-art sprite, or the large high-resolution official artwork? → A: Official artwork on every card (classic pixel sprites are not used in the grid).
+- Q: Should the app's light/dark theme always follow the phone's system setting, or should users also get an in-app theme switch? → A: Always follow the system setting, switching live when it changes; no in-app theme control in this feature.
+- Q: Where should the type and generation filter controls live on the browse screen? → A: In a bottom sheet opened from a Filter button next to the search field; active filters also appear as removable chips above the grid.
+- Q: How many card columns should the grid show on a typical phone held upright? → A: 2 columns on phones in portrait; more columns on wider screens (3–4 on tablets), with cards never narrower than about 150 pt.
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Browse the Pokédex grid (Priority: P1)
+
+A fan opens the app and immediately sees a grid of Pokémon cards in National Pokédex order.
+Each card shows the Pokémon's official artwork, its national dex number, its name, and chips for each of
+its types, with the card's background tinted by the Pokémon's primary type. As the fan scrolls
+down, more Pokémon appear automatically until the end of the Pokédex is reached. While content
+is loading, or if loading fails, the screen clearly says so and offers a way to try again.
+
+**Why this priority**: This is the core of the app and the first impression. Without the grid,
+search and filters have nothing to act on. On its own it already delivers a usable, enjoyable
+Pokédex.
+
+**Independent Test**: Launch the app with no search or filters applied, scroll from the first
+Pokémon to the last, and confirm every card renders correctly and loading/error states appear
+when expected.
+
+**Acceptance Scenarios**:
+
+1. **Given** the app is opened for the first time with a working connection, **When** the
+   browse screen appears, **Then** placeholder cards are shown while loading and are replaced
+   by real Pokémon cards starting with #0001 Bulbasaur.
+2. **Given** the grid is showing, **When** the user looks at any card, **Then** it shows the
+   official artwork, the dex number formatted as `#` plus four digits (e.g. `#0025`), the name, and one
+   chip per type in the Pokémon's own type order, and the card is tinted with its primary
+   type's color.
+3. **Given** the user has scrolled near the end of the loaded cards, **When** more Pokémon
+   exist, **Then** the next set loads automatically with a small loading indicator at the
+   bottom, without the list jumping or the user losing their place.
+4. **Given** the user has reached the last Pokémon in the Pokédex, **When** they keep
+   scrolling, **Then** no further loading is attempted and an end-of-list marker is shown.
+5. **Given** there is no connection and nothing has been loaded before, **When** the browse
+   screen opens, **Then** a full-screen error explains the problem and offers a Retry action
+   that, once the connection is back, loads the grid.
+6. **Given** some cards are already loaded, **When** loading the next set fails, **Then** the
+   already-loaded cards stay visible and an inline error with a Retry action appears at the
+   bottom of the list.
+7. **Given** a Pokémon's official artwork is missing or fails to load, **When** its card is shown,
+   **Then** a neutral placeholder image is displayed instead and the rest of the card is
+   unaffected.
+
+---
+
+### User Story 2 - Search by name or number (Priority: P2)
+
+A fan who knows which Pokémon they want types part of its name or its dex number into a search
+field at the top of the screen. The grid narrows to matching Pokémon as they type, searching the
+entire Pokédex rather than only what has been scrolled into view.
+
+**Why this priority**: Search is the fastest path to the stated goal of finding any Pokémon
+within a few seconds. It builds directly on the grid from Story 1.
+
+**Independent Test**: Type a variety of names, partial names, and numbers into the search field
+and confirm the grid shows exactly the expected matches, including Pokémon far beyond the
+initially loaded set.
+
+**Acceptance Scenarios**:
+
+1. **Given** the grid is showing, **When** the user types `char`, **Then** the grid shows
+   Charmander, Charmeleon, Charizard, and every other Pokémon whose name contains "char"
+   (case-insensitive), in dex order.
+2. **Given** the grid is showing, **When** the user types `25`, `025`, or `#25`, **Then** the
+   grid shows #0025 Pikachu.
+3. **Given** only the first few dozen Pokémon have been scrolled into view, **When** the user
+   searches for `pecharunt`, **Then** #1025 Pecharunt is found.
+4. **Given** the user types a name containing punctuation or symbols differently from the
+   official spelling (e.g. `mr mime`, `farfetchd`, `nidoran`), **When** results update,
+   **Then** the matching Pokémon (Mr. Mime, Farfetch'd, Nidoran♀ and Nidoran♂) are shown.
+5. **Given** a search returns no matches, **When** results update, **Then** an empty state
+   explains that nothing matched the search and offers a one-tap action to clear it.
+6. **Given** a search is active, **When** the user clears the search field, **Then** the full
+   grid returns, scrolled to the top.
+
+---
+
+### User Story 3 - Filter by type and generation (Priority: P3)
+
+A fan exploring the Pokédex narrows the grid by choosing one or more types (e.g. Fire, Dragon)
+and/or a generation (e.g. Generation III). Active filters are always visible and easy to remove,
+and they combine with any search text.
+
+**Why this priority**: Filters support exploration ("show me all Ghost types from Gen IV")
+rather than direct lookup. Valuable, but the app is already useful without them.
+
+**Independent Test**: Apply each type and generation individually and in combination, with and
+without search text, and confirm the grid shows exactly the expected Pokémon.
+
+**Acceptance Scenarios**:
+
+1. **Given** no filters are active, **When** the user selects the Fire type, **Then** only
+   Pokémon that have Fire as one of their types are shown.
+2. **Given** the Fire type is selected, **When** the user also selects the Flying type,
+   **Then** the grid shows only Pokémon that have both Fire AND Flying types (e.g. Charizard,
+   Moltres, Talonflame), in either type order.
+3. **Given** two types are already selected, **When** the user looks at the remaining type
+   options, **Then** they are disabled with an explanation that at most two types can be
+   combined, until one of the selected types is removed.
+4. **Given** no filters are active, **When** the user selects Generation I, **Then** only
+   #0001–#0151 are shown.
+5. **Given** a type filter and a generation filter are both active, **When** the user also
+   types search text, **Then** only Pokémon matching all three conditions are shown.
+6. **Given** one or more filters are active, **When** the user looks at the screen, **Then**
+   each active filter is visible as a removable chip above the grid, a "Clear all" action is
+   available, and the Filter button shows how many filters are active.
+7. **Given** the user taps the Filter button, **When** the filter sheet opens, **Then** all 18
+   types and all generation options are visible, each tap updates the grid and a live count of
+   matching Pokémon immediately, and "Show results", swiping down, or tapping outside closes it.
+8. **Given** a filter combination matches nothing, **When** results update, **Then** an empty
+   state explains that no Pokémon match the current filters and offers a one-tap action to
+   clear them.
+
+---
+
+### Edge Cases
+
+- **Search plus filters with zero results**: the empty state names what is active (search
+  and/or filters) and clears all of them with one action.
+- **Rapid typing**: results reflect the latest text only; intermediate results never flash in
+  after newer ones.
+- **Whitespace-only search**: treated as no search.
+- **Number outside the Pokédex range** (e.g. `0` or `9999`): treated as a normal no-match.
+- **Connection lost mid-session**: everything already loaded remains browsable, searchable, and
+  filterable; only new loads show an error.
+- **Relaunch while offline**: the grid shows every Pokémon stored from earlier sessions without
+  a full-screen error; scrolling past them shows the inline load-more error with Retry.
+- **Slow connection**: placeholder cards keep their final size so the layout does not shift
+  when real content arrives.
+- **Long names** (e.g. Fletchinder, Crabominable): name stays readable without overlapping the
+  number or type chips (truncated with an ellipsis only if it cannot fit).
+- **Navigating away and back**: search text, active filters, and scroll position are kept for
+  the rest of the session.
+- **Theme change while open**: the screen switches between light and dark immediately and all
+  tints and text remain legible.
+- **Reduced motion enabled**: loading shimmer and list animations are replaced with static or
+  simple fade alternatives.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+#### Grid & cards
+
+- **FR-001**: The browse screen MUST present all 1,025 base species (#0001–#1025, one card
+  per national dex number, no alternate forms) as a grid of cards in National Pokédex order.
+- **FR-002**: Each card MUST show the official artwork, the national dex number formatted as `#` plus
+  four digits, the display name, and one chip per type in the Pokémon's own type order.
+- **FR-003**: Each card's background MUST be tinted by its primary type's color, and each type
+  chip MUST show the type's name as text (color is never the only indicator).
+- **FR-004**: The grid MUST show 2 columns on phones in portrait and add columns as the screen
+  widens (3–4 on tablets, more on larger screens), keeping every card at least ~150 pt wide.
+- **FR-005**: The grid MUST load additional Pokémon automatically as the user nears the end
+  of the loaded set, and MUST stop once the full Pokédex has been loaded.
+- **FR-006**: Cards MUST be tappable with visible press feedback. (Where a tap navigates is
+  defined by the Pokémon detail feature.)
+
+#### Search
+
+- **FR-007**: Users MUST be able to search by name; matching MUST be case-insensitive,
+  substring-based, and ignore spaces, punctuation, and gender symbols.
+- **FR-008**: Users MUST be able to search by dex number; leading `#` and leading zeros MUST
+  be ignored, and a numeric query MUST match the Pokémon with exactly that number.
+- **FR-009**: Search MUST cover the entire Pokédex, not only Pokémon already scrolled into
+  view.
+- **FR-010**: Results MUST update while the user types, reflecting only the most recent input.
+
+#### Filters
+
+- **FR-011**: Users MUST be able to select one or two of the 18 types as a filter. When two
+  are selected, only Pokémon having both types MUST be shown (AND), and further type
+  selection MUST be disabled until one is removed.
+- **FR-012**: Users MUST be able to select one generation (Generation I through IX) as a
+  filter, or "All generations".
+- **FR-013**: Search text, type filters, and the generation filter MUST combine so that only
+  Pokémon satisfying all active conditions are shown.
+- **FR-014**: Active filters MUST be shown above the grid as individually removable chips, with a single
+  action to clear all filters.
+- **FR-014a**: Type and generation filters MUST be chosen in a bottom sheet opened from a Filter
+  button beside the search field. The button MUST show the number of active filters. The sheet
+  MUST show all 18 types at once (each with its type color and name) and all generation options,
+  MUST apply selections immediately, MUST show the live number of matching Pokémon, and MUST be
+  dismissible by a "Show results" action, by swiping down, or by tapping outside it.
+
+#### States & feedback
+
+- **FR-015**: During the initial load, the screen MUST show placeholder cards matching the
+  size of real cards.
+- **FR-016**: While loading more Pokémon, a loading indicator MUST appear at the end of the
+  list.
+- **FR-017**: When the initial load fails, a full-screen error MUST explain the problem in
+  plain language and offer a Retry action.
+- **FR-018**: When loading more fails, already-loaded cards MUST remain visible and an inline
+  error with Retry MUST appear at the end of the list.
+- **FR-019**: When search and/or filters match nothing, an empty state MUST say so and offer a
+  one-tap action to clear the search and filters.
+- **FR-020**: Previously loaded Pokémon (list data and images) MUST be stored on the device
+  and remain browsable, searchable, and filterable when offline, including after the app is
+  closed and reopened. Only Pokémon never loaded before may show an error while offline.
+- **FR-021**: Search text, active filters, and scroll position MUST persist for the session
+  when the user navigates away from and back to the browse screen.
+
+#### Experience quality (from the project constitution)
+
+- **FR-022**: Scrolling and all screen animations MUST run at the device's native refresh rate
+  (up to 120fps) without visible stutter.
+- **FR-023**: The screen MUST follow the device's light/dark system setting (switching live when it changes, with no in-app theme control), with all text, including text on
+  type-tinted cards and chips, meeting a 4.5:1 contrast ratio.
+- **FR-024**: Every interactive element (cards, search field, filter controls, retry and
+  clear actions) MUST have an accessible label, and touch targets MUST be at least 44×44 pt.
+- **FR-025**: When the device's reduced-motion setting is on, non-essential animations MUST be
+  disabled or replaced with simple fades.
+
+### Key Entities *(include if feature involves data)*
+
+- **Pokémon (summary)**: one entry in the browse grid. Attributes: national dex number,
+  display name, official artwork image, one or two types in order (the first is the primary type),
+  and the generation it was introduced in.
+- **Type**: one of the 18 elemental types (e.g. Fire, Water, Grass). Attributes: name and a
+  signature color used for card tints and chips.
+- **Generation**: a numbered era of the Pokédex (I–IX), each covering a known range of dex
+  numbers and associated with a region (e.g. Generation I — Kanto).
+- **Browse query**: the user's current view settings. Attributes: search text, selected
+  types, selected generation. Lives for the session only.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: A user who knows a Pokémon's name or number can bring it on screen within
+  5 seconds of starting to type.
+- **SC-002**: On first launch over a typical mobile connection, the first screen of real cards
+  appears within 2 seconds; on later launches, within 1 second.
+- **SC-003**: Search and filter results update within 0.5 seconds of the user pausing typing
+  or changing a filter.
+- **SC-004**: Scrolling from the first to the last Pokémon shows no visible stutter or dropped
+  frames at the device's native refresh rate (up to 120fps).
+- **SC-005**: 100% of interactive elements are announced correctly by the platform screen
+  reader, and 100% of text meets the 4.5:1 contrast ratio in both themes.
+- **SC-006**: Every error and empty state offers a recovery action reachable with a single tap.
+- **SC-007**: In informal testing, at least 4 out of 5 testers find a requested Pokémon on
+  their first attempt without guidance, and describe browsing as smooth.
+
+## Assumptions
+
+- **Data source**: Pokémon data and official artwork come from the public PokéAPI dataset; no account
+  or sign-in is needed.
+- **Ordering**: the grid is always in National Pokédex order; user-selectable sorting is out of
+  scope for this feature.
+- **Generation filter**: one generation at a time (or all). Multi-generation selection is out
+  of scope.
+- **Persistence**: search text and filters are kept for the session only and reset when the
+  app is restarted.
+- **Offline**: there is no "download everything" mode; content the user has already loaded is
+  kept on the device across restarts (FR-020). Since Pokédex data rarely changes, stored data
+  is treated as long-lived and is not proactively expired during normal use.
+- **Detail view**: tapping a card is in scope only as press feedback. Navigation to a detail
+  screen is delivered by the separate Pokémon detail feature (002).
+- **Forms**: only base species appear in the grid. Alternate forms (Mega Evolutions, regional
+  variants, Gigantamax, cosmetic forms) are out of scope here and may be shown on the detail
+  screen (feature 002).
+- **Out of scope**: favorites, teams, sorting, pull-to-refresh, sharing, and an in-app theme switch (the theme follows the system setting).
+- **Display names**: English names only.
