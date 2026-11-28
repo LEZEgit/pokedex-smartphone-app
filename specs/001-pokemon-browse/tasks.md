@@ -49,47 +49,47 @@ independently.
 
 ### Theme (Principles I and II)
 
-- [ ] T009 [P] Create design tokens (spacing scale, radius, type scale, elevation, motion durations/easings incl. `motion.fadeIn: 150` and `motion.pressScale: 0.97`, layout constants `layout.minTouchTarget: 44`, `layout.minCardWidth: 180`, `layout.filterSheetDetents: [0.6, 1]`) in `src/theme/tokens.ts`; components and logic MUST read these instead of literals (constitution Principle I)
-- [ ] T010 [P] Create light and dark semantic palettes (background, surface, text primary/secondary, icon, border, accent, error) in `src/theme/palette.ts`
-- [ ] T011 [P] Write the test for the WCAG 2.x contrast-ratio function (known pairs: black/white = 21, identical = 1) in `src/theme/__tests__/contrast.test.ts`
-- [ ] T012 [P] Implement `contrastRatio(hexA, hexB)` in `src/theme/contrast.ts`
-- [ ] T013 Implement the 18 base type colors keyed by `TypeName` (data-model.md `TypeName`), plus per-theme derived `cardTint`, `chipBackground`, `chipText`, `onCardText` in `src/theme/typeColors.ts` (depends on T012, T015)
-- [ ] T014 Add a test asserting contrast ≥ 4.5:1 for every type × theme × text role (`onCardText` on `cardTint`, `chipText` on `chipBackground`) and for palette text primary/secondary and icon colors on background/surface (constitution Principle II covers essential iconography), in `src/theme/__tests__/typeColors.test.ts` (research R11, SC-005)
-- [ ] T015 [P] Create domain types `TypeName` + `TYPE_NAMES` (data-model.md `TypeName`), `GenerationId` (data-model.md `GenerationId`), `Generation` (data-model.md `Generation.id`, `Generation.label`, `Generation.region`, `Generation.first`, `Generation.last`), `DexEntry` (data-model.md `DexEntry.number`, `DexEntry.slug`, `DexEntry.name`, `DexEntry.types`, `DexEntry.generation`, `DexEntry.searchKey`), `DexIndex` (data-model.md `DexIndex.schemaVersion`, `DexIndex.fetchedAt`, `DexIndex.entries`) and `INDEX_SCHEMA_VERSION = 1` in `src/data/dex/types.ts`
-- [ ] T016 Implement `useAppTheme()` returning `{ scheme, colors, tokens, typeColors }` from `useColorScheme()` in `src/theme/useAppTheme.ts` (FR-023)
+- [X] T009 [P] Create design tokens (spacing scale, radius, type scale, elevation, motion durations/easings incl. `motion.fadeIn: 150` and `motion.pressScale: 0.97`, layout constants `layout.minTouchTarget: 44`, `layout.minCardWidth: 180`, `layout.filterSheetDetents: [0.6, 1]`) in `src/theme/tokens.ts`; components and logic MUST read these instead of literals (constitution Principle I)
+- [X] T010 [P] Create light and dark semantic palettes (background, surface, text primary/secondary, icon, border, accent, error) in `src/theme/palette.ts`
+- [X] T011 [P] Write the test for the WCAG 2.x contrast-ratio function (known pairs: black/white = 21, identical = 1) in `src/theme/__tests__/contrast.test.ts`
+- [X] T012 [P] Implement `contrastRatio(hexA, hexB)` in `src/theme/contrast.ts`
+- [X] T013 Implement the 18 base type colors keyed by `TypeName` (data-model.md `TypeName`), plus per-theme derived `cardTint`, `chipBackground`, `chipText`, `onCardText` in `src/theme/typeColors.ts` (depends on T012, T015)
+- [X] T014 Add a test asserting contrast ≥ 4.5:1 for every type × theme × text role (`onCardText` on `cardTint`, `chipText` on `chipBackground`) and for palette text primary/secondary and icon colors on background/surface (constitution Principle II covers essential iconography), in `src/theme/__tests__/typeColors.test.ts` (research R11, SC-005)
+- [X] T015 [P] Create domain types `TypeName` + `TYPE_NAMES` (data-model.md `TypeName`), `GenerationId` (data-model.md `GenerationId`), `Generation` (data-model.md `Generation.id`, `Generation.label`, `Generation.region`, `Generation.first`, `Generation.last`), `DexEntry` (data-model.md `DexEntry.number`, `DexEntry.slug`, `DexEntry.name`, `DexEntry.types`, `DexEntry.generation`, `DexEntry.searchKey`), `DexIndex` (data-model.md `DexIndex.schemaVersion`, `DexIndex.fetchedAt`, `DexIndex.entries`) and `INDEX_SCHEMA_VERSION = 1` in `src/data/dex/types.ts`
+- [X] T016 Implement `useAppTheme()` returning `{ scheme, colors, tokens, typeColors }` from `useColorScheme()` in `src/theme/useAppTheme.ts` (FR-023)
 
 ### Pure data helpers
 
-- [ ] T017 [P] Write tests (contiguous, covers exactly 1–1025, `generationOf(151) === 1`, `generationOf(152) === 2`, `generationOf(1025) === 9`) in `src/data/dex/__tests__/generations.test.ts`
-- [ ] T018 [P] Implement the `GENERATIONS` table and `generationOf(number)` per data-model.md `Generation.first`/`Generation.last` ranges (research R5) in `src/data/dex/generations.ts`
-- [ ] T019 [P] Write tests for `formatDexNumber` (`1 → "#0001"`, `1025 → "#1025"`) and `artworkUrl` in `src/data/dex/__tests__/format.test.ts`
-- [ ] T020 [P] Implement `formatDexNumber` in `src/data/dex/format.ts` and `artworkUrl` in `src/data/dex/artwork.ts` (contracts/pokeapi-consumed.md §3)
-- [ ] T021 [P] Write tests for `normalize` (`"Mr. Mime" → "mrmime"`, `"Farfetch'd" → "farfetchd"`, `"Nidoran♀" → "nidoran"`, `"Flabébé" → "flabebe"`, `"Type: Null" → "typenull"`) in `src/data/dex/__tests__/normalize.test.ts`
-- [ ] T022 [P] Implement `normalize(s)` per data-model.md `DexEntry.searchKey` in `src/data/dex/normalize.ts`
-- [ ] T023 [P] Write tests for display names: default rule (`tapu-koko → Tapu Koko`, `iron-treads → Iron Treads`, `bulbasaur → Bulbasaur`) and every override listed in research R3, in `src/data/pokeapi/__tests__/displayName.test.ts`
-- [ ] T024 [P] Implement `displayName(slug)` with the override map per research R3 and data-model.md `DexEntry.name` in `src/data/pokeapi/displayName.ts`
+- [X] T017 [P] Write tests (contiguous, covers exactly 1–1025, `generationOf(151) === 1`, `generationOf(152) === 2`, `generationOf(1025) === 9`) in `src/data/dex/__tests__/generations.test.ts`
+- [X] T018 [P] Implement the `GENERATIONS` table and `generationOf(number)` per data-model.md `Generation.first`/`Generation.last` ranges (research R5) in `src/data/dex/generations.ts`
+- [X] T019 [P] Write tests for `formatDexNumber` (`1 → "#0001"`, `1025 → "#1025"`) and `artworkUrl` in `src/data/dex/__tests__/format.test.ts`
+- [X] T020 [P] Implement `formatDexNumber` in `src/data/dex/format.ts` and `artworkUrl` in `src/data/dex/artwork.ts` (contracts/pokeapi-consumed.md §3)
+- [X] T021 [P] Write tests for `normalize` (`"Mr. Mime" → "mrmime"`, `"Farfetch'd" → "farfetchd"`, `"Nidoran♀" → "nidoran"`, `"Flabébé" → "flabebe"`, `"Type: Null" → "typenull"`) in `src/data/dex/__tests__/normalize.test.ts`
+- [X] T022 [P] Implement `normalize(s)` per data-model.md `DexEntry.searchKey` in `src/data/dex/normalize.ts`
+- [X] T023 [P] Write tests for display names: default rule (`tapu-koko → Tapu Koko`, `iron-treads → Iron Treads`, `bulbasaur → Bulbasaur`) and every override listed in research R3, in `src/data/pokeapi/__tests__/displayName.test.ts`
+- [X] T024 [P] Implement `displayName(slug)` with the override map per research R3 and data-model.md `DexEntry.name` in `src/data/pokeapi/displayName.ts`
 
 ### PokéAPI client and index build (Principle IV)
 
-- [ ] T025 [P] Generate fixtures with a small script `src/data/pokeapi/__fixtures__/generate.ts` (committed output) in `src/data/pokeapi/__fixtures__/`: `species.json` (shape per contracts/pokeapi-consumed.md §1, with 1,025 generated entries), one `type-{name}.json` per canonical type covering every fixture species at least once, including a dual-type case in each slot order and at least one id > 1025 form entry to be dropped, plus a fixture helper `createFakeClient({ failOn?: TypeName | 'species' })` in `src/data/pokeapi/__fixtures__/fakeClient.ts`
-- [ ] T026 [P] Implement the `PokeApiClient` interface and `createPokeApiClient()` fetch implementation (base URL, `getSpeciesList()` → `/pokemon-species?limit=1025`, `getType(name)` → `/type/{name}`, non-2xx throws) returning `unknown` in `src/data/pokeapi/client.ts` (contracts/data-layer.md "Test seam")
-- [ ] T027 [P] Write tests for the guards (valid fixtures pass; missing `results`, a non-numeric URL id, or a wrong `slot` type fail) in `src/data/pokeapi/__tests__/guards.test.ts`
-- [ ] T028 [P] Implement the type guards `isSpeciesListResponse` and `isTypeResponse` narrowing `unknown` to the raw shapes in contracts/pokeapi-consumed.md §1–2, plus an `idFromUrl(url)` helper, in `src/data/pokeapi/guards.ts` (research R13)
-- [ ] T029 Write tests for `buildDexIndex(client)`: produces entries matching data-model.md `DexIndex.entries` (exactly 1–1025, sorted, no gaps); `DexEntry.types` ordered by slot with dual types correct; forms with id > 1025 dropped; `DexEntry.generation` and `DexEntry.searchKey` populated; rejects when any type request fails or a species ends up with 0 types (data-model.md "Validation on build"), in `src/data/pokeapi/__tests__/buildDexIndex.test.ts`
-- [ ] T030 Implement `buildDexIndex(client): Promise<DexIndex>`: fetch the species list + 18 types in parallel, narrow with guards, merge, validate per data-model.md `DexIndex.entries` and "Validation on build", and stamp data-model.md `DexIndex.schemaVersion` and `DexIndex.fetchedAt`, in `src/data/pokeapi/buildDexIndex.ts` (research R2)
-- [ ] T031 [P] Create the QueryClient factory (index query `staleTime: Infinity`, `gcTime` ≈ 1 year, `retry: 2` with exponential backoff) in `src/data/query/queryClient.ts` (research R6)
-- [ ] T032 [P] Create the persister using `createAsyncStoragePersister` over `expo-sqlite/kv-store`, with `maxAge` ≈ 1 year and `buster: String(INDEX_SCHEMA_VERSION)`, in `src/data/query/persister.ts` (research R6, FR-020)
-- [ ] T033 Create `DataLayerProvider` that supplies a `PokeApiClient` (real by default, injectable for tests) and wraps children in `PersistQueryClientProvider`, in `src/data/DataLayerProvider.tsx`
-- [ ] T034 Write hook tests with the fake client: `loading → ready` with 1,025 entries; failing client → `error`, then `retry()` with a working client → `ready`; **persistence**: with a stored index in a mocked kv-store, the hook returns `ready` with zero fake-client calls (FR-020), in `src/data/dex/__tests__/useDexIndex.test.tsx`
-- [ ] T035 Implement `useDexIndex(): DexIndexResult` per contracts/data-layer.md, in `src/data/dex/useDexIndex.ts`
+- [X] T025 [P] Generate fixtures with a small script `src/data/pokeapi/__fixtures__/generate.ts` (implemented as an in-memory generator, so no JSON is committed) in `src/data/pokeapi/__fixtures__/`: `species.json` (shape per contracts/pokeapi-consumed.md §1, with 1,025 generated entries), one `type-{name}.json` per canonical type covering every fixture species at least once, including a dual-type case in each slot order and at least one id > 1025 form entry to be dropped, plus a fixture helper `createFakeClient({ failOn?: TypeName | 'species' })` in `src/data/pokeapi/__fixtures__/fakeClient.ts`
+- [X] T026 [P] Implement the `PokeApiClient` interface and `createPokeApiClient()` fetch implementation (base URL, `getSpeciesList()` → `/pokemon-species?limit=1025`, `getType(name)` → `/type/{name}`, non-2xx throws) returning `unknown` in `src/data/pokeapi/client.ts` (contracts/data-layer.md "Test seam")
+- [X] T027 [P] Write tests for the guards (valid fixtures pass; missing `results`, a non-numeric URL id, or a wrong `slot` type fail) in `src/data/pokeapi/__tests__/guards.test.ts`
+- [X] T028 [P] Implement the type guards `isSpeciesListResponse` and `isTypeResponse` narrowing `unknown` to the raw shapes in contracts/pokeapi-consumed.md §1–2, plus an `idFromUrl(url)` helper, in `src/data/pokeapi/guards.ts` (research R13)
+- [X] T029 Write tests for `buildDexIndex(client)`: produces entries matching data-model.md `DexIndex.entries` (exactly 1–1025, sorted, no gaps); `DexEntry.types` ordered by slot with dual types correct; forms with id > 1025 dropped; `DexEntry.generation` and `DexEntry.searchKey` populated; rejects when any type request fails or a species ends up with 0 types (data-model.md "Validation on build"), in `src/data/pokeapi/__tests__/buildDexIndex.test.ts`
+- [X] T030 Implement `buildDexIndex(client): Promise<DexIndex>`: fetch the species list + 18 types in parallel, narrow with guards, merge, validate per data-model.md `DexIndex.entries` and "Validation on build", and stamp data-model.md `DexIndex.schemaVersion` and `DexIndex.fetchedAt`, in `src/data/pokeapi/buildDexIndex.ts` (research R2)
+- [X] T031 [P] Create the QueryClient factory (index query `staleTime: Infinity`, `gcTime` ≈ 1 year, `retry: 2` with exponential backoff) in `src/data/query/queryClient.ts` (research R6)
+- [X] T032 [P] Create the persister using `createAsyncStoragePersister` over `expo-sqlite/kv-store`, with `maxAge` ≈ 1 year and `buster: String(INDEX_SCHEMA_VERSION)`, in `src/data/query/persister.ts` (research R6, FR-020)
+- [X] T033 Create `DataLayerProvider` that supplies a `PokeApiClient` (real by default, injectable for tests) and wraps children in `PersistQueryClientProvider`, in `src/data/DataLayerProvider.tsx`
+- [X] T034 Write hook tests with the fake client: `loading → ready` with 1,025 entries; failing client → `error`, then `retry()` with a working client → `ready`; **persistence**: with a stored index in a mocked kv-store, the hook returns `ready` with zero fake-client calls (FR-020), in `src/data/dex/__tests__/useDexIndex.test.tsx`
+- [X] T035 Implement `useDexIndex(): DexIndexResult` per contracts/data-layer.md, in `src/data/dex/useDexIndex.ts`
 
 ### Shared UI and app shell
 
-- [ ] T036 [P] Implement `PressableScale` (Reanimated UI-thread press scale to `tokens.motion.pressScale`, disabled under `useReducedMotion()`, enforces a `tokens.layout.minTouchTarget` minimum hit area) in `src/shared/components/PressableScale.tsx` (FR-024, FR-025)
-- [ ] T037 [P] Implement `Skeleton` (themed block with shimmer; static when reduced motion is on) in `src/shared/components/Skeleton.tsx` (FR-015, FR-025)
-- [ ] T038 [P] Implement `ErrorState` (title, plain-language message, Retry button; props for testIDs) in `src/shared/components/ErrorState.tsx` (FR-017)
-- [ ] T039 [P] Implement `EmptyState` (message + one action button; props for testIDs) in `src/shared/components/EmptyState.tsx` (FR-019)
-- [ ] T040 Wire the root layout: `GestureHandlerRootView` → `DataLayerProvider` → themed `Stack` (header styled from `useAppTheme`, status bar follows the scheme) in `src/app/_layout.tsx`
+- [X] T036 [P] Implement `PressableScale` (Reanimated UI-thread press scale to `tokens.motion.pressScale`, disabled under `useReducedMotion()`, enforces a `tokens.layout.minTouchTarget` minimum hit area) in `src/shared/components/PressableScale.tsx` (FR-024, FR-025)
+- [X] T037 [P] Implement `Skeleton` (themed block with shimmer; static when reduced motion is on) in `src/shared/components/Skeleton.tsx` (FR-015, FR-025)
+- [X] T038 [P] Implement `ErrorState` (title, plain-language message, Retry button; props for testIDs) in `src/shared/components/ErrorState.tsx` (FR-017)
+- [X] T039 [P] Implement `EmptyState` (message + one action button; props for testIDs) in `src/shared/components/EmptyState.tsx` (FR-019)
+- [X] T040 Wire the root layout: `GestureHandlerRootView` → `DataLayerProvider` → themed `Stack` (header styled from `useAppTheme`, status bar follows the scheme) in `src/app/_layout.tsx`
 - [ ] T041 Spike to address risk R9 (before any UI depends on it): register a `filters` route in the root `Stack` with `presentation: 'formSheet'`, `sheetAllowedDetents: tokens.layout.filterSheetDetents`, `sheetGrabberVisible: true`, plus a placeholder `src/app/filters.tsx`; verify open, swipe-down and tap-outside dismissal on the Android emulator and the phone. If it fails, switch to `@gorhom/bottom-sheet` and record the justification in plan.md "Dependency Justification" before continuing. Edit `src/app/_layout.tsx`
 
 **Checkpoint**: `npm run typecheck`, `npx expo lint` and `npx jest` pass. The data layer builds and persists the index. User stories can begin.
