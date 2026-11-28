@@ -16,6 +16,8 @@ export interface Palette {
   /** Frosted-glass fallback fill (no blur), drawn at `glassAlpha` (constitution Principle I, R14). */
   glassFill: string;
   glassAlpha: number;
+  /** Higher opacity for large glass panels (sheets), so busy content behind stays out of the way. */
+  glassPanelAlpha: number;
   /** Hairline highlight around glass surfaces. */
   glassBorder: string;
   accent: string;
@@ -38,6 +40,7 @@ export const palettes: Record<ColorScheme, Palette> = {
     artworkDisc: 'rgba(255, 255, 255, 0.55)',
     glassFill: '#F7F8FB',
     glassAlpha: 0.82,
+    glassPanelAlpha: 0.95,
     glassBorder: 'rgba(255, 255, 255, 0.7)',
     accent: '#C62828',
     onAccent: '#FFFFFF',
@@ -55,6 +58,7 @@ export const palettes: Record<ColorScheme, Palette> = {
     artworkDisc: 'rgba(255, 255, 255, 0.08)',
     glassFill: '#1A1D24',
     glassAlpha: 0.86,
+    glassPanelAlpha: 0.95,
     glassBorder: 'rgba(255, 255, 255, 0.12)',
     accent: '#C62828',
     onAccent: '#FFFFFF',

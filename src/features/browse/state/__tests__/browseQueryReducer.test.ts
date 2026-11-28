@@ -2,7 +2,7 @@ import { browseQueryReducer, INITIAL_BROWSE_QUERY } from '../BrowseQueryContext'
 
 describe('browseQueryReducer (data-model.md BrowseQuery actions)', () => {
   it('starts with no search', () => {
-    expect(INITIAL_BROWSE_QUERY).toEqual({ text: '' });
+    expect(INITIAL_BROWSE_QUERY).toEqual({ text: '', types: [], generation: null });
   });
 
   it('setText stores the raw text (whitespace is interpreted by applyBrowseQuery)', () => {

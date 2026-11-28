@@ -2,7 +2,7 @@ import type { DexEntry } from '@/data/dex/types';
 import { createFakeClient } from '@/data/pokeapi/__fixtures__/fakeClient';
 import { buildDexIndex } from '@/data/pokeapi/buildDexIndex';
 
-import { applyBrowseQuery } from '../applyBrowseQuery';
+import { applyBrowseQuery, EMPTY_QUERY } from '../applyBrowseQuery';
 
 let entries: readonly DexEntry[];
 
@@ -10,7 +10,7 @@ beforeAll(async () => {
   entries = (await buildDexIndex(createFakeClient())).entries;
 });
 
-const numbersFor = (text: string) => applyBrowseQuery(entries, { text }).map((e) => e.number);
+const numbersFor = (text: string) => applyBrowseQuery(entries, { ...EMPTY_QUERY, text }).map((e) => e.number);
 
 describe('applyBrowseQuery: text (data-model.md BrowseQuery.text, rule 1; FR-007–FR-009)', () => {
   it('matches name substrings case-insensitively, in dex order', () => {
@@ -45,6 +45,6 @@ describe('applyBrowseQuery: text (data-model.md BrowseQuery.text, rule 1; FR-007
   });
 
   it('returns the same array when there is no search (no needless re-render)', () => {
-    expect(applyBrowseQuery(entries, { text: '' })).toBe(entries);
+    expect(applyBrowseQuery(entries, EMPTY_QUERY)).toBe(entries);
   });
 });

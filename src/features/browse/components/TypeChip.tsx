@@ -5,9 +5,9 @@ import type { TypeName } from '@/data/dex/types';
 import { tokens } from '@/theme/tokens';
 import { useAppTheme } from '@/theme/useAppTheme';
 
-export function typeLabel(type: TypeName): string {
-  return type.charAt(0).toUpperCase() + type.slice(1);
-}
+import { typeLabel } from '../logic/labels';
+
+export { typeLabel };
 
 /** Type name as text on the type's chip color: color is never the only indicator (FR-003). */
 export const TypeChip = memo(function TypeChip({ type }: { type: TypeName }) {

@@ -11,6 +11,8 @@ export type GlassMode = 'native' | 'frosted' | 'opaque';
 export interface GlassSurfaceProps extends ViewProps {
   /** Pressable controls get interactive glass (native glass reacts to touch). */
   interactive?: boolean;
+  /** `panel` = large surfaces such as sheets: more opaque frosted fill (native glass unchanged). */
+  variant?: 'control' | 'panel';
 }
 
 /** Which glass rendering applies right now (research R14). */
@@ -26,7 +28,13 @@ export function useGlassMode(): GlassMode {
  * native Liquid Glass on iOS 26+, a frosted translucent fill elsewhere (no blur), and an opaque
  * surface when Reduce Transparency is on (FR-027). Never place one inside another.
  */
-export function GlassSurface({ interactive = false, style, children, ...rest }: GlassSurfaceProps) {
+export function GlassSurface({
+  interactive = false,
+  variant = 'control',
+  style,
+  children,
+  ...rest
+}: GlassSurfaceProps) {
   const { colors, scheme } = useAppTheme();
   const mode = useGlassMode();
 
@@ -46,7 +54,13 @@ export function GlassSurface({ interactive = false, style, children, ...rest }: 
   const surface =
     mode === 'opaque'
       ? { backgroundColor: colors.surface, borderColor: colors.border }
-      : { backgroundColor: withAlpha(colors.glassFill, colors.glassAlpha), borderColor: colors.glassBorder };
+      : {
+          backgroundColor: withAlpha(
+            colors.glassFill,
+            variant === 'panel' ? colors.glassPanelAlpha : colors.glassAlpha,
+          ),
+          borderColor: colors.glassBorder,
+        };
 
   return (
     <View {...rest} style={[styles.border, surface, style]}>

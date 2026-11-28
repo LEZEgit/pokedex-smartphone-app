@@ -35,7 +35,8 @@ export default function RootLayout() {
                 sheetGrabberVisible: true,
                 sheetCornerRadius: tokens.radius.lg,
                 headerShown: false,
-                contentStyle: { backgroundColor: colors.surface },
+                // The route draws its own glass background (native or frosted), FR-026.
+                contentStyle: { backgroundColor: 'transparent' },
               }}
             />
           </Stack>

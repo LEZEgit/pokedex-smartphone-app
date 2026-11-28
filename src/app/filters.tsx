@@ -1,42 +1,31 @@
 import { router } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { PressableScale } from '@/shared/components/PressableScale';
+import { FilterSheet } from '@/features/browse/components/FilterSheet';
+import { GlassSurface, useGlassMode } from '@/shared/components/GlassSurface';
 import { tokens } from '@/theme/tokens';
-import { useAppTheme } from '@/theme/useAppTheme';
 
 /**
- * T041 spike placeholder: proves the native form sheet opens and dismisses (swipe down,
- * tap outside, button) on Android and iOS. Replaced by the real FilterSheet in T072.
+ * `/filters`: native form sheet over the browse screen (research R9). On iOS 26+ the system sheet
+ * itself is Liquid Glass (the route's content background is transparent); elsewhere the shared
+ * glass surface draws the frosted (or, with Reduce Transparency, opaque) background (FR-026).
  */
-export default function FiltersSheet() {
-  const { colors } = useAppTheme();
+export default function FiltersRoute() {
+  const mode = useGlassMode();
+  const sheet = <FilterSheet onClose={() => router.back()} />;
+  if (mode === 'native') return <View style={styles.fill}>{sheet}</View>;
   return (
-    <View style={styles.container}>
-      <Text style={[styles.title, { color: colors.textPrimary }]}>Filters (spike)</Text>
-      <Text style={[styles.body, { color: colors.textSecondary }]}>
-        Try: swipe down, tap the dimmed area above, or press the button.
-      </Text>
-      <PressableScale
-        onPress={() => router.back()}
-        accessibilityRole="button"
-        accessibilityLabel="Close filters"
-        style={[styles.button, { backgroundColor: colors.accent }]}>
-        <Text style={[styles.buttonText, { color: colors.onAccent }]}>Close</Text>
-      </PressableScale>
-    </View>
+    <GlassSurface variant="panel" style={[styles.fill, styles.frostedSheet]}>
+      {sheet}
+    </GlassSurface>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { padding: tokens.spacing.xl, gap: tokens.spacing.md },
-  title: tokens.typography.title,
-  body: tokens.typography.body,
-  button: {
-    minHeight: tokens.layout.minTouchTarget,
-    borderRadius: tokens.radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
+  fill: { flex: 1 },
+  frostedSheet: {
+    borderWidth: 0,
+    borderTopLeftRadius: tokens.radius.lg,
+    borderTopRightRadius: tokens.radius.lg,
   },
-  buttonText: tokens.typography.label,
 });

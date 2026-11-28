@@ -1,11 +1,17 @@
 import { normalize } from '@/data/dex/normalize';
-import type { DexEntry } from '@/data/dex/types';
+import type { DexEntry, GenerationId, TypeName } from '@/data/dex/types';
 
-/** data-model.md `BrowseQuery` (US2: search text; US3 adds types and generation). */
+/** data-model.md `BrowseQuery`. Session-only UI state. */
 export interface BrowseQuery {
   /** Raw user input. Whitespace-only counts as empty. */
   text: string;
+  /** 0–2 unique types, AND-combined (FR-011). */
+  types: readonly TypeName[];
+  /** `null` = all generations (FR-012). */
+  generation: GenerationId | null;
 }
+
+export const EMPTY_QUERY: BrowseQuery = { text: '', types: [], generation: null };
 
 export type ParsedSearch =
   | { kind: 'none' }
@@ -23,13 +29,25 @@ export function parseSearch(text: string): ParsedSearch {
   return key === '' ? { kind: 'none' } : { kind: 'name', key };
 }
 
+/** True when any search text or filter narrows the grid. */
+export function isQueryActive(query: BrowseQuery): boolean {
+  return parseSearch(query.text).kind !== 'none' || query.types.length > 0 || query.generation !== null;
+}
+
 /**
- * Pure filter over the Dex index (FR-007–FR-009, FR-013). Keeps dex order. Returns the input
- * array unchanged when nothing is active, so memoized consumers do not re-render.
+ * Pure filter over the Dex index (FR-007–FR-013). An entry is kept when it matches the search
+ * (rule 1), has every selected type in either slot (rule 2), and is in the selected generation
+ * (rule 3). Keeps dex order. Returns the input array unchanged when nothing is active.
  */
 export function applyBrowseQuery(entries: readonly DexEntry[], query: BrowseQuery): readonly DexEntry[] {
+  if (!isQueryActive(query)) return entries;
   const search = parseSearch(query.text);
-  if (search.kind === 'none') return entries;
-  if (search.kind === 'number') return entries.filter((e) => e.number === search.value);
-  return entries.filter((e) => e.searchKey.includes(search.key));
+  const { types, generation } = query;
+  return entries.filter(
+    (e) =>
+      (search.kind === 'none' ||
+        (search.kind === 'number' ? e.number === search.value : e.searchKey.includes(search.key))) &&
+      types.every((t) => e.types.includes(t)) &&
+      (generation === null || e.generation === generation),
+  );
 }

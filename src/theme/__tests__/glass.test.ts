@@ -25,8 +25,10 @@ describe('text and icons on frosted glass meet 4.5:1 over any backdrop (FR-027)'
       for (const role of ROLES) {
         it(`${scheme}: ${role} on glass over ${backdrop}`, () => {
           const p = palettes[scheme];
-          const surface = composite(p.glassFill, p.glassAlpha, backdrop);
-          expect(contrastRatio(p[role], surface)).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+          for (const alpha of [p.glassAlpha, p.glassPanelAlpha]) {
+            const surface = composite(p.glassFill, alpha, backdrop);
+            expect(contrastRatio(p[role], surface)).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+          }
         });
       }
     }
