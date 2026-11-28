@@ -148,18 +148,18 @@ independently.
 
 ### Tests for User Story 2
 
-- [ ] T055 [P] [US2] Write tests for `applyBrowseQuery` text matching per data-model.md `BrowseQuery.text` and the "applyBrowseQuery" rule 1: `char` → includes 4/5/6 in dex order; `25`, `025`, `#25` → [25]; `pecharunt` → [1025]; `mr mime`, `farfetchd`; `nidoran` → [29, 32]; `"   "` → all; `0` and `9999` → [] in `src/features/browse/logic/__tests__/applyBrowseQuery.test.ts`
-- [ ] T056 [P] [US2] Write reducer tests for `setText` and `clearAll` (data-model.md `BrowseQuery` actions) in `src/features/browse/state/__tests__/browseQueryReducer.test.ts`
-- [ ] T057 [P] [US2] Write browse screen search tests: typing in `browse-search` narrows the grid; a no-match query shows `browse-empty`, and `browse-empty-clear` restores the full grid; `browse-search-clear` empties the field, in `src/features/browse/__tests__/BrowseScreen.search.test.tsx`
+- [X] T055 [P] [US2] Write tests for `applyBrowseQuery` text matching per data-model.md `BrowseQuery.text` and the "applyBrowseQuery" rule 1: `char` → includes 4/5/6 in dex order; `25`, `025`, `#25` → [25]; `pecharunt` → [1025]; `mr mime`, `farfetchd`; `nidoran` → [29, 32]; `"   "` → all; `0` and `9999` → [] in `src/features/browse/logic/__tests__/applyBrowseQuery.test.ts`
+- [X] T056 [P] [US2] Write reducer tests for `setText` and `clearAll` (data-model.md `BrowseQuery` actions) in `src/features/browse/state/__tests__/browseQueryReducer.test.ts`
+- [X] T057 [P] [US2] Write browse screen search tests: typing in `browse-search` narrows the grid; a no-match query shows `browse-empty`, and `browse-empty-clear` restores the full grid; `browse-search-clear` empties the field, in `src/features/browse/__tests__/BrowseScreen.search.test.tsx`
 
 ### Implementation for User Story 2
 
-- [ ] T058 [P] [US2] Implement `applyBrowseQuery(entries, query)` with text matching (rule 1 of data-model.md "applyBrowseQuery"; uses `normalize` from `src/data/dex/normalize.ts`; numeric match on data-model.md `DexEntry.number`, substring on `DexEntry.searchKey`) in `src/features/browse/logic/applyBrowseQuery.ts` (FR-007–FR-009)
-- [ ] T059 [P] [US2] Implement `browseQueryReducer` and `BrowseQueryProvider`/`useBrowseQuery` with state data-model.md `BrowseQuery.text` and the actions `setText` and `clearAll` (the provider throws outside its context), in `src/features/browse/state/BrowseQueryContext.tsx`
-- [ ] T060 [US2] Mount `BrowseQueryProvider` inside `DataLayerProvider` in `src/app/_layout.tsx` (FR-021: state lives for the session above the screen)
-- [ ] T061 [US2] Update `useVisiblePokemon()` to read `useBrowseQuery()`, apply `applyBrowseQuery` to `useDeferredValue(query)`, and return `total` and `isFiltered` (research R4, FR-010, SC-003) in `src/features/browse/hooks/useVisiblePokemon.ts`
-- [ ] T062 [P] [US2] Implement `SearchBar` (input on a `GlassSurface` pill per FR-026, testID `browse-search`, accessibility label per contracts/ui-browse.md, clear button `browse-search-clear` shown when non-empty, `autoCorrect` off, `returnKeyType="search"`) in `src/features/browse/components/SearchBar.tsx` (FR-007, FR-008)
-- [ ] T063 [US2] Integrate into the browse screen: `SearchBar` above the grid; `EmptyState` (`browse-empty`, message naming the search text, action `browse-empty-clear` → `clearAll`) when `items` is empty; scroll the grid to the top when the search text changes to empty (US2-6), in `src/features/browse/BrowseScreen.tsx` and `src/features/browse/components/PokemonGrid.tsx` (FR-019)
+- [X] T058 [P] [US2] Implement `applyBrowseQuery(entries, query)` with text matching (rule 1 of data-model.md "applyBrowseQuery"; uses `normalize` from `src/data/dex/normalize.ts`; numeric match on data-model.md `DexEntry.number`, substring on `DexEntry.searchKey`) in `src/features/browse/logic/applyBrowseQuery.ts` (FR-007–FR-009)
+- [X] T059 [P] [US2] Implement `browseQueryReducer` and `BrowseQueryProvider`/`useBrowseQuery` with state data-model.md `BrowseQuery.text` and the actions `setText` and `clearAll` (the provider throws outside its context), in `src/features/browse/state/BrowseQueryContext.tsx`
+- [X] T060 [US2] Mount `BrowseQueryProvider` inside `DataLayerProvider` in `src/app/_layout.tsx` (FR-021: state lives for the session above the screen)
+- [X] T061 [US2] Update `useVisiblePokemon()` to read `useBrowseQuery()`, apply `applyBrowseQuery` to `useDeferredValue(query)`, and return `total` and `isFiltered` (research R4, FR-010, SC-003) in `src/features/browse/hooks/useVisiblePokemon.ts`
+- [X] T062 [P] [US2] Implement `SearchBar` (input on a `GlassSurface` pill per FR-026, testID `browse-search`, accessibility label per contracts/ui-browse.md, clear button `browse-search-clear` shown when non-empty, `autoCorrect` off, `returnKeyType="search"`) in `src/features/browse/components/SearchBar.tsx` (FR-007, FR-008)
+- [X] T063 [US2] Integrate into the browse screen: `SearchBar` above the grid; `EmptyState` (`browse-empty`, message naming the search text, action `browse-empty-clear` → `clearAll`) when `items` is empty; scroll the grid to the top when the search text changes to empty (US2-6), in `src/features/browse/BrowseScreen.tsx` and `src/features/browse/components/PokemonGrid.tsx` (FR-019)
 - [ ] T064 [US2] Validate US2 on device using quickstart.md rows 7–8 (plus rapid typing), and fix any defects. Commit "feat(001): US2 search"
 
 **Checkpoint**: User Stories 1 and 2 both work independently.

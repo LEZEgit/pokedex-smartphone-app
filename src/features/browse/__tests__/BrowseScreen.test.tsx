@@ -6,6 +6,7 @@ import type { DexEntry } from '@/data/dex/types';
 import { useDexIndex, type DexIndexResult } from '@/data/dex/useDexIndex';
 
 import { BrowseScreen } from '../BrowseScreen';
+import { BrowseQueryProvider } from '../state/BrowseQueryContext';
 import { PokemonGrid } from '../components/PokemonGrid';
 
 jest.mock('@/data/dex/useDexIndex', () => ({ useDexIndex: jest.fn() }));
@@ -31,7 +32,11 @@ const setIndex = (result: DexIndexResult) => mockUseDexIndex.mockReturnValue(res
 describe('BrowseScreen states (FR-015, FR-017)', () => {
   it('shows the skeleton while the index loads', async () => {
     setIndex({ status: 'loading' });
-    await render(<BrowseScreen />);
+    await render(
+      <BrowseQueryProvider>
+        <BrowseScreen />
+      </BrowseQueryProvider>,
+    );
     const skeleton = screen.getByTestId('browse-skeleton');
     expect(skeleton.props.accessibilityLabel).toBe('Loading Pokémon');
     expect(screen.queryByTestId('browse-grid')).toBeNull();
@@ -40,7 +45,11 @@ describe('BrowseScreen states (FR-015, FR-017)', () => {
   it('shows a full-screen error whose Retry calls retry()', async () => {
     const retry = jest.fn();
     setIndex({ status: 'error', error: new Error('offline'), retry });
-    await render(<BrowseScreen />);
+    await render(
+      <BrowseQueryProvider>
+        <BrowseScreen />
+      </BrowseQueryProvider>,
+    );
     expect(screen.getByTestId('browse-error')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('browse-error-retry'));
     expect(retry).toHaveBeenCalledTimes(1);
@@ -48,7 +57,11 @@ describe('BrowseScreen states (FR-015, FR-017)', () => {
 
   it('shows the grid starting with #0001 when ready', async () => {
     setIndex({ status: 'ready', entries: ENTRIES });
-    await render(<BrowseScreen />);
+    await render(
+      <BrowseQueryProvider>
+        <BrowseScreen />
+      </BrowseQueryProvider>,
+    );
     expect(screen.getByTestId('browse-grid')).toBeTruthy();
     expect(await screen.findByTestId('pokemon-card-1')).toBeTruthy();
   });
