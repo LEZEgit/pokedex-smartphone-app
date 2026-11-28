@@ -105,7 +105,7 @@ jest.config.js                    # jest-expo preset
 src/
 ├── app/                          # Expo Router routes
 │   ├── _layout.tsx               # Providers: DataLayer, PersistQueryClient, Theme, BrowseQuery; Stack
-│   ├── index.tsx                 # Browse screen
+│   ├── index.tsx                 # One-line re-export of features/browse/BrowseScreen
 │   └── filters.tsx               # Filter sheet (presentation: formSheet)
 ├── data/
 │   ├── pokeapi/
@@ -125,6 +125,7 @@ src/
 │   │   └── persister.ts          # kv-store persister, buster = INDEX_SCHEMA_VERSION
 │   └── DataLayerProvider.tsx     # injects PokeApiClient (real or fake)
 ├── features/browse/
+│   ├── BrowseScreen.tsx          # Browse screen (route file re-exports it)
 │   ├── logic/                    # applyBrowseQuery, columns (pure)
 │   ├── state/BrowseQueryContext.tsx
 │   ├── hooks/useVisiblePokemon.ts
@@ -138,7 +139,8 @@ src/
 │   └── useAppTheme.ts            # useColorScheme → theme object
 └── shared/components/            # PressableScale, Skeleton, ErrorState, EmptyState
 
-# Tests are colocated in __tests__/ next to the code they cover:
+# Tests are colocated in __tests__/ next to the code they cover, but NEVER inside src/app/
+# (Expo Router treats every file there as a route; screen tests target features/browse/BrowseScreen):
 #   unit:      normalize, applyBrowseQuery, columns, displayName, buildDexIndex, guards,
 #              generations, format, contrast, BrowseQuery reducer
 #   component: browse screen (loading / ready / empty / error / retry), PokemonCard (labels,
@@ -156,7 +158,7 @@ extend `src/data/` without restructuring.
   (the root already holds `.specify/`, `.claude/`, `specs/`), then `npm run reset-project` to drop
   the example screens. Add dependencies with `npx expo install` so versions match SDK 58.
 - **Risk: Android form sheet behavior** (R9). Validate swipe-down and tap-outside dismissal on the
-  emulator in the first UI task; if it fails, switch to `@gorhom/bottom-sheet` and amend this plan.
+  emulator in the T041 spike at the end of Phase 2, before any UI depends on it; if it fails, switch to `@gorhom/bottom-sheet` and amend this plan.
 - **Risk: first-launch time** (SC-002, 2 s). 19 parallel requests to a CDN-cached API are expected to
   finish in about 1 s on 4G. If this is exceeded, show cards as soon as the species list arrives,
   with type chips loading in.

@@ -104,7 +104,7 @@ Each entry: **Decision**, **Rationale**, **Alternatives considered**. Versions w
 ## R8. Grid performance at 120fps
 
 - **Decision**: **`@shopify/flash-list` v2** with fixed-height cards, `numColumns` computed from window
-  width (`clamp(floor(width / 180), 2, 6)` → 2 on phones (360–430 pt), 4 on iPads in portrait (744–834 pt), 5–6 on larger screens; cards stay ≥ 150 pt, FR-004), and memoized card
+  width (`clamp(floor(width / tokens.layout.minCardWidth), 2, 6)`, `minCardWidth = 180`, → 2 on phones (360–430 pt), 4 on iPads in portrait (744–834 pt), 5–6 on larger screens; cards stay ≥ 150 pt, FR-004), and memoized card
   components without inline object/closure props. All animations (press scale, skeleton shimmer, image
   fade) run on the UI thread via **Reanimated 4** (in the template). The iOS 120Hz opt-in
   `CADisableMinimumFrameDurationOnPhone: true` goes in `app.json` → `ios.infoPlist`.
@@ -125,8 +125,8 @@ Each entry: **Decision**, **Rationale**, **Alternatives considered**. Versions w
 - **Rationale**: No new dependency (react-native-screens is already part of Expo Router), and a truly
   native sheet feel on both platforms, with swipe-down and tap-outside dismissal.
 - **Alternatives**: `@gorhom/bottom-sheet` v5 (mature and consistent, but an extra dependency).
-  **Fallback**: if the Android form sheet fails acceptance scenario US3-7 during the first implementation
-  task, switch to `@gorhom/bottom-sheet` and record the justification in this plan.
+  **Fallback**: if the Android form sheet fails acceptance scenario US3-7 during the T041 spike (end of
+  Phase 2), switch to `@gorhom/bottom-sheet` and record the justification in this plan.
 
 ## R10. Browse query state and session persistence
 

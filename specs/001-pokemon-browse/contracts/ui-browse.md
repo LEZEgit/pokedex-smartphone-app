@@ -7,7 +7,7 @@ English (spec Assumptions). `testID`s are stable identifiers for tests and are n
 
 | Route | File | Presentation |
 |-------|------|--------------|
-| `/` | `src/app/index.tsx` | Browse screen (stack root) |
+| `/` | `src/app/index.tsx` (re-exports `src/features/browse/BrowseScreen.tsx`) | Browse screen (stack root) |
 | `/filters` | `src/app/filters.tsx` | Native form sheet over the browse screen |
 
 ## Elements

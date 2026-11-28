@@ -12,7 +12,7 @@
 
 ### Session 2026-11-28
 
-- Q: Should Pokémon you've already loaded still show up if you close the app and reopen it with no internet connection? → A: Yes. Loaded Pokémon (list data and images) persist on the device across app restarts; only never-loaded Pokémon show an error when offline.
+- Q: Should Pokémon you've already loaded still show up if you close the app and reopen it with no internet connection? → A: Yes. Loaded Pokémon (list data and images) persist on the device across app restarts; only never-loaded Pokémon show an error when offline. (Refined by the Plan-phase amendment below: never-loaded artwork shows a placeholder; no error.)
 - Q: Which image should each card in the grid show: the small pixel-art sprite, or the large high-resolution official artwork? → A: Official artwork on every card (classic pixel sprites are not used in the grid).
 - Q: Should the app's light/dark theme always follow the phone's system setting, or should users also get an in-app theme switch? → A: Always follow the system setting, switching live when it changes; no in-app theme control in this feature.
 - Q: Where should the type and generation filter controls live on the browse screen? → A: In a bottom sheet opened from a Filter button next to the search field; active filters also appear as removable chips above the grid.
@@ -103,7 +103,7 @@ initially loaded set.
 
 ### User Story 3 - Filter by type and generation (Priority: P3)
 
-A fan exploring the Pokédex narrows the grid by choosing one or more types (e.g. Fire, Dragon)
+A fan exploring the Pokédex narrows the grid by choosing one or two types (e.g. Fire, Dragon)
 and/or a generation (e.g. Generation III). Active filters are always visible and easy to remove,
 and they combine with any search text.
 
@@ -259,8 +259,9 @@ without search text, and confirm the grid shows exactly the expected Pokémon.
 
 - **SC-001**: A user who knows a Pokémon's name or number can bring it on screen within
   5 seconds of starting to type.
-- **SC-002**: On first launch over a typical mobile connection, the first screen of real cards
-  appears within 2 seconds; on later launches, within 1 second.
+- **SC-002**: On first launch over a typical mobile connection (4G: ~10 Mbps down, ~50 ms
+  latency), the first screen of real cards appears within 2 seconds; on later launches, within
+  1 second.
 - **SC-003**: Search and filter results update within 0.5 seconds of the user pausing typing
   or changing a filter.
 - **SC-004**: Scrolling from the first to the last Pokémon shows no visible stutter or dropped
@@ -275,6 +276,8 @@ without search text, and confirm the grid shows exactly the expected Pokémon.
 
 - **Data source**: Pokémon data and official artwork come from the public PokéAPI dataset; no account
   or sign-in is needed.
+- **Card width**: the ≥ 150 pt card width in FR-004 applies to screens at least 340 pt wide; on
+  rarer, narrower screens the 2-column minimum takes precedence.
 - **Ordering**: the grid is always in National Pokédex order; user-selectable sorting is out of
   scope for this feature.
 - **Generation filter**: one generation at a time (or all). Multi-generation selection is out
