@@ -118,13 +118,14 @@ src/
 │   │   ├── types.ts              # TypeName, GenerationId, DexEntry, DexIndex
 │   │   ├── generations.ts        # GENERATIONS table (R5)
 │   │   ├── artwork.ts, format.ts # artworkUrl, formatDexNumber
+│   │   ├── normalize.ts          # search-key normalization (used by index build + search)
 │   │   └── useDexIndex.ts        # TanStack Query hook (public)
 │   ├── query/
 │   │   ├── queryClient.ts        # defaults, retry policy
 │   │   └── persister.ts          # kv-store persister, buster = INDEX_SCHEMA_VERSION
 │   └── DataLayerProvider.tsx     # injects PokeApiClient (real or fake)
 ├── features/browse/
-│   ├── logic/                    # normalize, applyBrowseQuery, columns (pure)
+│   ├── logic/                    # applyBrowseQuery, columns (pure)
 │   ├── state/BrowseQueryContext.tsx
 │   ├── hooks/useVisiblePokemon.ts
 │   └── components/               # PokemonCard, CardArtwork, PokemonGrid, SearchBar, FilterButton,

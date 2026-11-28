@@ -104,7 +104,7 @@ Each entry: **Decision**, **Rationale**, **Alternatives considered**. Versions w
 ## R8. Grid performance at 120fps
 
 - **Decision**: **`@shopify/flash-list` v2** with fixed-height cards, `numColumns` computed from window
-  width (`clamp(floor(width / 150), 2, 6)` → 2 on phones, 3–4 on tablets, FR-004), and memoized card
+  width (`clamp(floor(width / 180), 2, 6)` → 2 on phones (360–430 pt), 4 on iPads in portrait (744–834 pt), 5–6 on larger screens; cards stay ≥ 150 pt, FR-004), and memoized card
   components without inline object/closure props. All animations (press scale, skeleton shimmer, image
   fade) run on the UI thread via **Reanimated 4** (in the template). The iOS 120Hz opt-in
   `CADisableMinimumFrameDurationOnPhone: true` goes in `app.json` → `ios.infoPlist`.

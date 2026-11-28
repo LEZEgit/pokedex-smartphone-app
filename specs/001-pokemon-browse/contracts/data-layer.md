@@ -56,9 +56,9 @@ type VisiblePokemonResult =
 |----------|--------|----------|
 | `artworkUrl(n)` | `src/data/dex/artwork.ts` | Official-artwork URL for dex number `n`. |
 | `formatDexNumber(n)` | `src/data/dex/format.ts` | `25 → "#0025"`. |
-| `normalize(s)` | `src/features/browse/logic/normalize.ts` | See data-model.md `searchKey`. |
+| `normalize(s)` | `src/data/dex/normalize.ts` | See data-model.md `searchKey`. |
 | `applyBrowseQuery(entries, q)` | `src/features/browse/logic/applyBrowseQuery.ts` | See data-model.md. |
-| `columnsForWidth(w)` | `src/features/browse/logic/columns.ts` | `clamp(floor(w / 150), 2, 6)`. |
+| `columnsForWidth(w)` | `src/features/browse/logic/columns.ts` | `clamp(floor(w / 180), 2, 6)`. |
 
 ## Test seam
 

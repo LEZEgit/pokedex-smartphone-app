@@ -1,0 +1,270 @@
+---
+
+description: "Task list for feature 001: Browse Pokémon"
+---
+
+# Tasks: Browse Pokémon
+
+**Input**: Design documents from `/specs/001-pokemon-browse/`
+
+**Prerequisites**: [plan.md](./plan.md), [spec.md](./spec.md), [research.md](./research.md),
+[data-model.md](./data-model.md), [contracts/](./contracts/), [quickstart.md](./quickstart.md)
+
+**Tests**: INCLUDED. Constitution Principle V requires unit tests for logic and component tests for
+key screens (loading / loaded / empty / error). Within each phase, write a test task before its
+implementation task and confirm it fails first.
+
+**Organization**: Tasks are grouped by user story so each story can be implemented and tested
+independently.
+
+## Format: `[ID] [P?] [Story] Description`
+
+- **[P]**: Can run in parallel (different files, no dependency on an incomplete task)
+- **[Story]**: User story the task belongs to (US1, US2, US3)
+- Paths are relative to the repository root. Tests are colocated in `__tests__/` next to the code.
+- Citations like `data-model.md DexEntry.types` point to the canonical field rules; don't restate them.
+
+---
+
+## Phase 1: Setup (Shared Infrastructure)
+
+**Purpose**: Expo project scaffolded into the existing repo, configured, with tooling ready.
+
+- [ ] T001 Scaffold the app: run `npx create-expo-app@latest fandomdex-scaffold --template default` in `c:\D_drive`, move its contents (including dotfiles, excluding `.git`) into the repo root, merge its `.gitignore` into the existing root `.gitignore`, then delete `c:\D_drive\fandomdex-scaffold` (research R1, plan "Implementation Notes")
+- [ ] T002 Run `npm run reset-project` (answer "delete" for the example files), remove any leftover example assets/components, and make sure routes live in `src/app/` (move from `app/` if the template uses that), so only `src/app/_layout.tsx` and `src/app/index.tsx` remain
+- [ ] T003 Configure `app.json`: `name` "FandomDex", `slug` "fandomdex", `userInterfaceStyle` "automatic" (system theme, FR-023), `ios.infoPlist.CADisableMinimumFrameDurationOnPhone: true` (research R8)
+- [ ] T004 Configure `tsconfig.json`: `"strict": true`, `"noUncheckedIndexedAccess": true`, path alias `"@/*": ["./src/*"]` (constitution Principle III)
+- [ ] T005 Install runtime dependencies with `npx expo install @shopify/flash-list @tanstack/react-query @tanstack/react-query-persist-client @tanstack/query-async-storage-persister expo-sqlite`, and confirm `expo-image`, `react-native-reanimated`, `react-native-gesture-handler` and `expo-router` are present in `package.json` (plan "Dependency Justification")
+- [ ] T006 [P] Set up linting: run `npx expo lint` to generate `eslint.config.js`, then add the rules `@typescript-eslint/no-explicit-any: "error"` and `no-restricted-globals` for `fetch` everywhere except `src/data/pokeapi/client.ts` (Principles III and IV)
+- [ ] T007 [P] Set up testing: `npx expo install jest-expo jest @types/jest @testing-library/react-native -- --save-dev`, create `jest.config.js` (preset `jest-expo`, moduleNameMapper for `@/`), add `jest.setup.ts` with the Reanimated and expo-image test mocks, and add the `"test": "jest"` and `"typecheck": "tsc --noEmit"` scripts to `package.json`
+- [ ] T008 Verify the scaffold: `npm run typecheck`, `npx expo lint`, `npx jest --passWithNoTests` all pass, and `npx expo start` opens a blank screen in Expo Go and on the Android emulator. Commit "chore(001): scaffold Expo app"
+
+---
+
+## Phase 2: Foundational (Blocking Prerequisites)
+
+**Purpose**: Theme, domain types and the cached data layer. Every user story depends on these.
+
+**⚠️ CRITICAL**: No user story work can begin until this phase is complete.
+
+### Theme (Principles I and II)
+
+- [ ] T009 [P] Create design tokens (spacing scale, radius, type scale, elevation, motion durations/easings incl. `fadeIn: 150ms`) in `src/theme/tokens.ts`
+- [ ] T010 [P] Create light and dark semantic palettes (background, surface, text primary/secondary, border, accent, error) in `src/theme/palette.ts`
+- [ ] T011 [P] Write the test for the WCAG 2.x contrast-ratio function (known pairs: black/white = 21, identical = 1) in `src/theme/__tests__/contrast.test.ts`
+- [ ] T012 [P] Implement `contrastRatio(hexA, hexB)` in `src/theme/contrast.ts`
+- [ ] T013 Implement the 18 base type colors keyed by `TypeName` (data-model.md `TypeName`), plus per-theme derived `cardTint`, `chipBackground`, `chipText`, `onCardText` in `src/theme/typeColors.ts` (depends on T012, T015)
+- [ ] T014 Add a test asserting contrast ≥ 4.5:1 for every type × theme × text role (`onCardText` on `cardTint`, `chipText` on `chipBackground`) and for palette text on background/surface, in `src/theme/__tests__/typeColors.test.ts` (research R11, SC-005)
+- [ ] T015 [P] Create domain types `TypeName` + `TYPE_NAMES` (data-model.md `TypeName`), `GenerationId` (data-model.md `GenerationId`), `Generation` (data-model.md `Generation.id`, `Generation.label`, `Generation.region`, `Generation.first`, `Generation.last`), `DexEntry` (data-model.md `DexEntry.number`, `DexEntry.slug`, `DexEntry.name`, `DexEntry.types`, `DexEntry.generation`, `DexEntry.searchKey`), `DexIndex` (data-model.md `DexIndex.schemaVersion`, `DexIndex.fetchedAt`, `DexIndex.entries`) and `INDEX_SCHEMA_VERSION = 1` in `src/data/dex/types.ts`
+- [ ] T016 Implement `useAppTheme()` returning `{ scheme, colors, tokens, typeColors }` from `useColorScheme()` in `src/theme/useAppTheme.ts` (FR-023)
+
+### Pure data helpers
+
+- [ ] T017 [P] Write tests (contiguous, covers exactly 1–1025, `generationOf(151) === 1`, `generationOf(152) === 2`, `generationOf(1025) === 9`) in `src/data/dex/__tests__/generations.test.ts`
+- [ ] T018 [P] Implement the `GENERATIONS` table and `generationOf(number)` per data-model.md `Generation.first`/`Generation.last` ranges (research R5) in `src/data/dex/generations.ts`
+- [ ] T019 [P] Write tests for `formatDexNumber` (`1 → "#0001"`, `1025 → "#1025"`) and `artworkUrl` in `src/data/dex/__tests__/format.test.ts`
+- [ ] T020 [P] Implement `formatDexNumber` in `src/data/dex/format.ts` and `artworkUrl` in `src/data/dex/artwork.ts` (contracts/pokeapi-consumed.md §3)
+- [ ] T021 [P] Write tests for `normalize` (`"Mr. Mime" → "mrmime"`, `"Farfetch'd" → "farfetchd"`, `"Nidoran♀" → "nidoran"`, `"Flabébé" → "flabebe"`, `"Type: Null" → "typenull"`) in `src/data/dex/__tests__/normalize.test.ts`
+- [ ] T022 [P] Implement `normalize(s)` per data-model.md `DexEntry.searchKey` in `src/data/dex/normalize.ts`
+- [ ] T023 [P] Write tests for display names: default rule (`tapu-koko → Tapu Koko`, `iron-treads → Iron Treads`, `bulbasaur → Bulbasaur`) and every override listed in research R3, in `src/data/pokeapi/__tests__/displayName.test.ts`
+- [ ] T024 [P] Implement `displayName(slug)` with the override map per research R3 and data-model.md `DexEntry.name` in `src/data/pokeapi/displayName.ts`
+
+### PokéAPI client and index build (Principle IV)
+
+- [ ] T025 [P] Create trimmed fixtures in `src/data/pokeapi/__fixtures__/`: `species.json` (shape per contracts/pokeapi-consumed.md §1, with 1,025 generated entries), one `type-{name}.json` per canonical type covering every fixture species at least once, including a dual-type case in each slot order and at least one id > 1025 form entry to be dropped, plus a fixture helper `createFakeClient({ failOn?: TypeName | 'species' })` in `src/data/pokeapi/__fixtures__/fakeClient.ts`
+- [ ] T026 [P] Implement the `PokeApiClient` interface and `createPokeApiClient()` fetch implementation (base URL, `getSpeciesList()` → `/pokemon-species?limit=1025`, `getType(name)` → `/type/{name}`, non-2xx throws) returning `unknown` in `src/data/pokeapi/client.ts` (contracts/data-layer.md "Test seam")
+- [ ] T027 [P] Write tests for the guards (valid fixtures pass; missing `results`, a non-numeric URL id, or a wrong `slot` type fail) in `src/data/pokeapi/__tests__/guards.test.ts`
+- [ ] T028 [P] Implement the type guards `isSpeciesListResponse` and `isTypeResponse` narrowing `unknown` to the raw shapes in contracts/pokeapi-consumed.md §1–2, plus an `idFromUrl(url)` helper, in `src/data/pokeapi/guards.ts` (research R13)
+- [ ] T029 Write tests for `buildDexIndex(client)`: produces entries matching data-model.md `DexIndex.entries` (exactly 1–1025, sorted, no gaps); `DexEntry.types` ordered by slot with dual types correct; forms with id > 1025 dropped; `DexEntry.generation` and `DexEntry.searchKey` populated; rejects when any type request fails or a species ends up with 0 types (data-model.md "Validation on build"), in `src/data/pokeapi/__tests__/buildDexIndex.test.ts`
+- [ ] T030 Implement `buildDexIndex(client): Promise<DexIndex>`: fetch the species list + 18 types in parallel, narrow with guards, merge, validate, and stamp data-model.md `DexIndex.schemaVersion` and `DexIndex.fetchedAt`, in `src/data/pokeapi/buildDexIndex.ts` (research R2)
+- [ ] T031 [P] Create the QueryClient factory (index query `staleTime: Infinity`, `gcTime` ≈ 1 year, `retry: 2` with exponential backoff) in `src/data/query/queryClient.ts` (research R6)
+- [ ] T032 [P] Create the persister using `createAsyncStoragePersister` over `expo-sqlite/kv-store`, with `maxAge` ≈ 1 year and `buster: String(INDEX_SCHEMA_VERSION)`, in `src/data/query/persister.ts` (research R6, FR-020)
+- [ ] T033 Create `DataLayerProvider` that supplies a `PokeApiClient` (real by default, injectable for tests) and wraps children in `PersistQueryClientProvider`, in `src/data/DataLayerProvider.tsx`
+- [ ] T034 Write hook tests with the fake client: `loading → ready` with 1,025 entries; failing client → `error`, then `retry()` with a working client → `ready`, in `src/data/dex/__tests__/useDexIndex.test.tsx`
+- [ ] T035 Implement `useDexIndex(): DexIndexResult` per contracts/data-layer.md, in `src/data/dex/useDexIndex.ts`
+
+### Shared UI and app shell
+
+- [ ] T036 [P] Implement `PressableScale` (Reanimated UI-thread press scale to 0.97, disabled under `useReducedMotion()`, enforces a 44×44 pt minimum hit area) in `src/shared/components/PressableScale.tsx` (FR-024, FR-025)
+- [ ] T037 [P] Implement `Skeleton` (themed block with shimmer; static when reduced motion is on) in `src/shared/components/Skeleton.tsx` (FR-015, FR-025)
+- [ ] T038 [P] Implement `ErrorState` (title, plain-language message, Retry button; props for testIDs) in `src/shared/components/ErrorState.tsx` (FR-017)
+- [ ] T039 [P] Implement `EmptyState` (message + one action button; props for testIDs) in `src/shared/components/EmptyState.tsx` (FR-019)
+- [ ] T040 Wire the root layout: `GestureHandlerRootView` → `DataLayerProvider` → themed `Stack` (header styled from `useAppTheme`, status bar follows the scheme) in `src/app/_layout.tsx`
+
+**Checkpoint**: `npm run typecheck`, `npx expo lint` and `npx jest` pass. The data layer builds and persists the index. User stories can begin.
+
+---
+
+## Phase 3: User Story 1 - Browse the Pokédex grid (Priority: P1) 🎯 MVP
+
+**Goal**: A responsive, type-tinted grid of all 1,025 Pokémon with lazy artwork, plus loading, error and end-of-list states, scrolling at the native refresh rate.
+
+**Independent Test**: Launch with no search or filters, fling from #0001 to #1025, and confirm the cards render correctly and the skeleton, error/Retry, offline relaunch and artwork-placeholder behaviors match quickstart.md rows 1–6.
+
+### Tests for User Story 1
+
+- [ ] T041 [P] [US1] Write tests for `columnsForWidth` (200 → 2, 360 → 2, 430 → 2, 744 → 4, 834 → 4, 1024 → 5, 2000 → 6) in `src/features/browse/logic/__tests__/columns.test.ts`
+- [ ] T042 [P] [US1] Write component tests for `PokemonCard`: shows `#0025`, name, one chip per type in order (data-model.md `DexEntry.types`), accessibility label per contracts/ui-browse.md, artwork error → placeholder with `pokemon-card-{n}-retry` → pressing it re-requests the image, in `src/features/browse/components/__tests__/PokemonCard.test.tsx`
+- [ ] T043 [P] [US1] Write component tests for the browse screen with the fake client: `browse-skeleton` while loading; `browse-error` + `browse-error-retry` on failure, and retry recovers; `browse-grid` with the first card `pokemon-card-1` when ready; `browse-end` rendered after the last item, in `src/app/__tests__/index.test.tsx`
+
+### Implementation for User Story 1
+
+- [ ] T044 [P] [US1] Implement `columnsForWidth(width)` per contracts/data-layer.md in `src/features/browse/logic/columns.ts` (FR-004)
+- [ ] T045 [P] [US1] Implement `TypeChip` (type name text on `chipBackground`/`chipText` from `typeColors`, data-model.md `TypeName`) in `src/features/browse/components/TypeChip.tsx` (FR-003)
+- [ ] T046 [P] [US1] Implement `CardArtwork`: `expo-image` with `cachePolicy="disk"`, `recyclingKey={number}`, a `transition` of `tokens.motion.fadeIn` (0 under reduced motion), a sized loading placeholder, and on error a neutral placeholder button that bumps a retry key (resetting when the card is recycled), in `src/features/browse/components/CardArtwork.tsx` (research R7, FR-016, FR-018)
+- [ ] T047 [US1] Implement memoized `PokemonCard` (fixed height, `cardTint` background, `CardArtwork`, `formatDexNumber`, single-line name with ellipsis, `TypeChip`s, wrapped in `PressableScale` with no navigation yet, testID and accessibility label per contracts/ui-browse.md) in `src/features/browse/components/PokemonCard.tsx` (FR-002, FR-003, FR-006; depends on T045, T046)
+- [ ] T048 [P] [US1] Implement `GridSkeleton` (a screenful of card-sized `Skeleton`s using the same column math, testID `browse-skeleton`, accessibility "Loading Pokémon") in `src/features/browse/components/GridSkeleton.tsx` (FR-015)
+- [ ] T049 [P] [US1] Implement `EndOfList` (testID `browse-end`, "End of Pokédex") in `src/features/browse/components/EndOfList.tsx` (US1-4)
+- [ ] T050 [US1] Implement `PokemonGrid` on FlashList v2: `numColumns` from `columnsForWidth(useWindowDimensions().width)`, stable `keyExtractor` (data-model.md `DexEntry.number`), memoized `renderItem`, `ListFooterComponent={EndOfList}`, testID `browse-grid` (research R8, FR-001, FR-004, FR-022), in `src/features/browse/components/PokemonGrid.tsx`
+- [ ] T051 [US1] Implement `useVisiblePokemon()` (US1 version: maps `useDexIndex()` to `VisiblePokemonResult` with all entries, `isFiltered: false`) per contracts/data-layer.md in `src/features/browse/hooks/useVisiblePokemon.ts`
+- [ ] T052 [US1] Implement the browse screen: `loading → GridSkeleton`, `error → ErrorState` (testIDs `browse-error`/`browse-error-retry`), `ready → PokemonGrid`; themed background; screen title "FandomDex", in `src/app/index.tsx` (FR-015, FR-017)
+- [ ] T053 [US1] Validate US1 on the Android emulator and on the phone in light and dark mode using quickstart.md rows 1–6 (including airplane-mode relaunch for FR-020), and fix any defects found. Commit "feat(001): US1 browse grid"
+
+**Checkpoint**: User Story 1 is a complete, shippable MVP.
+
+---
+
+## Phase 4: User Story 2 - Search by name or number (Priority: P2)
+
+**Goal**: A search field that narrows the grid across the whole Pokédex by name (punctuation-insensitive) or dex number, with an empty state and one-tap clear.
+
+**Independent Test**: Type the queries from quickstart.md rows 7–8 and confirm exact matches, the empty state and clear behavior. Works with US1 alone, no filters needed.
+
+### Tests for User Story 2
+
+- [ ] T054 [P] [US2] Write tests for `applyBrowseQuery` text matching per data-model.md `BrowseQuery.text` and the "applyBrowseQuery" rule 1: `char` → includes 4/5/6 in dex order; `25`, `025`, `#25` → [25]; `pecharunt` → [1025]; `mr mime`, `farfetchd`; `nidoran` → [29, 32]; `"   "` → all; `0` and `9999` → [] in `src/features/browse/logic/__tests__/applyBrowseQuery.test.ts`
+- [ ] T055 [P] [US2] Write reducer tests for `setText` and `clearAll` (data-model.md `BrowseQuery` actions) in `src/features/browse/state/__tests__/browseQueryReducer.test.ts`
+- [ ] T056 [P] [US2] Write browse screen search tests: typing in `browse-search` narrows the grid; a no-match query shows `browse-empty`, and `browse-empty-clear` restores the full grid; `browse-search-clear` empties the field, in `src/app/__tests__/index.search.test.tsx`
+
+### Implementation for User Story 2
+
+- [ ] T057 [P] [US2] Implement `applyBrowseQuery(entries, query)` with text matching (rule 1 of data-model.md "applyBrowseQuery"; uses `normalize` from `src/data/dex/normalize.ts`; numeric match on data-model.md `DexEntry.number`, substring on `DexEntry.searchKey`) in `src/features/browse/logic/applyBrowseQuery.ts` (FR-007–FR-009)
+- [ ] T058 [P] [US2] Implement `browseQueryReducer` and `BrowseQueryProvider`/`useBrowseQuery` with state data-model.md `BrowseQuery.text` and the actions `setText` and `clearAll` (the provider throws outside its context), in `src/features/browse/state/BrowseQueryContext.tsx`
+- [ ] T059 [US2] Mount `BrowseQueryProvider` inside `DataLayerProvider` in `src/app/_layout.tsx` (FR-021: state lives for the session above the screen)
+- [ ] T060 [US2] Update `useVisiblePokemon()` to read `useBrowseQuery()`, apply `applyBrowseQuery` to `useDeferredValue(query)`, and return `total` and `isFiltered` (research R4, FR-010, SC-003) in `src/features/browse/hooks/useVisiblePokemon.ts`
+- [ ] T061 [P] [US2] Implement `SearchBar` (themed input, testID `browse-search`, accessibility label per contracts/ui-browse.md, clear button `browse-search-clear` shown when non-empty, `autoCorrect` off, `returnKeyType="search"`) in `src/features/browse/components/SearchBar.tsx` (FR-007, FR-008)
+- [ ] T062 [US2] Integrate into the browse screen: `SearchBar` above the grid; `EmptyState` (`browse-empty`, message naming the search text, action `browse-empty-clear` → `clearAll`) when `items` is empty; scroll the grid to the top when the search text changes to empty (US2-6), in `src/app/index.tsx` and `src/features/browse/components/PokemonGrid.tsx` (FR-019)
+- [ ] T063 [US2] Validate US2 on device using quickstart.md rows 7–8 (plus rapid typing), and fix any defects. Commit "feat(001): US2 search"
+
+**Checkpoint**: User Stories 1 and 2 both work independently.
+
+---
+
+## Phase 5: User Story 3 - Filter by type and generation (Priority: P3)
+
+**Goal**: A native bottom sheet to pick up to two types (AND) and one generation, with live results, removable active-filter chips and a filter count badge.
+
+**Independent Test**: quickstart.md rows 9–11: apply type, dual-type, generation and combined filters, with and without search text, and confirm exact results, the disabled-third-type hint, live counts and all three ways of closing the sheet.
+
+### Tests for User Story 3
+
+- [ ] T064 [P] [US3] Extend `applyBrowseQuery` tests with filters (rules 2–3 of data-model.md "applyBrowseQuery"): Fire → only entries containing fire; Fire+Flying → AND in either slot order; Gen I → 1–151 only; type + generation + text → intersection, in `src/features/browse/logic/__tests__/applyBrowseQuery.filters.test.ts`
+- [ ] T065 [P] [US3] Extend reducer tests: `toggleType` adds/removes and ignores a third type (data-model.md `BrowseQuery.types`); `removeType`; `setGeneration` incl. `null` (data-model.md `BrowseQuery.generation`); `clearFilters` keeps the text; derived `activeFilterCount` and `canAddType`, in `src/features/browse/state/__tests__/browseQueryReducer.filters.test.ts`
+- [ ] T066 [P] [US3] Write component tests for `FilterSheet`: 18 `filter-type-*` checkboxes; after selecting 2, the others are disabled and `filter-type-limit` is visible; generation radios `filter-gen-all`/`filter-gen-1..9`; `filter-result-count` updates live; `filter-show-results` calls close, in `src/features/browse/components/__tests__/FilterSheet.test.tsx`
+- [ ] T067 [P] [US3] Write component tests for `ActiveFilterChips` + `FilterButton`: one chip per active filter with "Remove … filter" labels; tapping removes it; `active-filters-clear` clears all; the button label reads "Filters, {n} active", in `src/features/browse/components/__tests__/ActiveFilters.test.tsx`
+
+### Implementation for User Story 3
+
+- [ ] T068 [US3] Spike to address risk R9: register `filters` in the root `Stack` with `presentation: 'formSheet'`, `sheetAllowedDetents: [0.6, 1]`, `sheetGrabberVisible: true`, plus a placeholder `src/app/filters.tsx`; verify open, swipe-down and tap-outside dismissal on the Android emulator and the phone. If it fails, switch to `@gorhom/bottom-sheet` and record the justification in plan.md "Dependency Justification" before continuing. Edit `src/app/_layout.tsx`
+- [ ] T069 [US3] Extend `browseQueryReducer`/context with data-model.md `BrowseQuery.types` and `BrowseQuery.generation`, the actions `toggleType`, `removeType`, `setGeneration` and `clearFilters`, and the derived `activeFilterCount`/`canAddType`, in `src/features/browse/state/BrowseQueryContext.tsx` (FR-011, FR-012)
+- [ ] T070 [US3] Extend `applyBrowseQuery` with type AND matching against data-model.md `DexEntry.types` and generation matching against `DexEntry.generation` (rules 2–3), in `src/features/browse/logic/applyBrowseQuery.ts` (FR-011–FR-013)
+- [ ] T071 [P] [US3] Implement `FilterSheet` content: a grid of all 18 type chips in `TYPE_NAMES` order (role checkbox, disabled when `!canAddType` and unselected, with the limit hint), a generation radio list labeled "Generation {label} – {region}" from `GENERATIONS`, a live `filter-result-count`, and a "Show {n} results" button, in `src/features/browse/components/FilterSheet.tsx` (FR-014a, US3-3, US3-7)
+- [ ] T072 [US3] Implement the `/filters` route rendering `FilterSheet` with `router.back()` on Show results, in `src/app/filters.tsx`
+- [ ] T073 [P] [US3] Implement `FilterButton` (icon + count badge, accessibility label "Filters, {n} active", navigates to `/filters`) in `src/features/browse/components/FilterButton.tsx` (FR-014a)
+- [ ] T074 [P] [US3] Implement `ActiveFilterChips` (horizontal row of removable chips for each type and the generation, plus a "Clear all" chip; hidden when no filters are active) in `src/features/browse/components/ActiveFilterChips.tsx` (FR-014)
+- [ ] T075 [US3] Integrate into the browse screen: `FilterButton` beside `SearchBar`, `ActiveFilterChips` above the grid; the empty-state message names the active search and/or filters and its action clears all of them, in `src/app/index.tsx` (FR-019, US3-8, edge case "search plus filters with zero results")
+- [ ] T076 [US3] Validate US3 on device using quickstart.md rows 9–11, and fix any defects. Commit "feat(001): US3 filters"
+
+**Checkpoint**: All user stories work independently and together.
+
+---
+
+## Phase 6: Polish & Cross-Cutting Concerns
+
+**Purpose**: Constitution quality gates and the full acceptance walkthrough.
+
+- [ ] T077 [P] Accessibility sweep: verify every element in contracts/ui-browse.md has its label, role and state; run TalkBack on the emulator/phone (quickstart.md row 14); fix gaps in `src/features/browse/components/` and `src/app/`
+- [ ] T078 [P] Reduced-motion audit with the OS setting on (quickstart.md row 13): no shimmer, no press scale, no image fade, in `src/shared/components/` and `src/features/browse/components/CardArtwork.tsx`
+- [ ] T079 Performance pass (quality gate 5): run the Perf Monitor in Expo Go, then a dev build via `npx expo run:android` on a 120 Hz profile; fling the full list with and without filters; fix any dropped frames (check `PokemonCard` memoization, image sizes, inline props) in `src/features/browse/components/`
+- [ ] T080 Add `README.md` at the repo root: what FandomDex is, prerequisites, run/test commands, and links to `specs/001-pokemon-browse/` and the constitution
+- [ ] T081 Run quality gates 1–3: `npm run typecheck`, `npx expo lint`, `npx jest`, all with zero errors
+- [ ] T082 Run the full quickstart.md manual walkthrough (rows 1–14) on the emulator and the phone in light and dark mode (quality gate 4), and mark any failures as defects to fix before closing the feature. Commit "chore(001): polish and validation"
+
+---
+
+## Dependencies & Execution Order
+
+### Phase Dependencies
+
+- **Setup (Phase 1)**: none. T001 → T002 → T003/T004/T005 → T006/T007 → T008.
+- **Foundational (Phase 2)**: depends on Setup. Blocks all user stories.
+  - Theme: T015 before T013; T012 before T013; T013 before T014; T016 after T013.
+  - Data: T022 and T024 before T030; T025, T026 and T028 before T029/T030; T030 before T035; T031 and T032 before T033; T033 before T034/T035.
+  - Shell: T040 after T033 and T016.
+- **US1 (Phase 3)**: depends on Foundational.
+- **US2 (Phase 4)**: depends on Foundational + US1 (it adds a search field above the US1 grid and extends `useVisiblePokemon`).
+- **US3 (Phase 5)**: depends on Foundational + US1. It builds on US2's `BrowseQueryContext` and `applyBrowseQuery`, so run it after US2.
+- **Polish (Phase 6)**: after all desired stories.
+
+### User Story Dependencies
+
+- **US1 (P1)**: independent after Foundational. This is the MVP.
+- **US2 (P2)**: needs the US1 grid; introduces `BrowseQueryContext` and `applyBrowseQuery`.
+- **US3 (P3)**: needs US1; extends US2's context and query function (same files, so sequential).
+
+### Within Each User Story
+
+- Test tasks first; confirm they fail.
+- Pure logic → state → components → screen integration → on-device validation and commit.
+
+### Parallel Opportunities
+
+- Phase 2: T009/T010/T011/T012/T015 together; then T017–T028 (all distinct files) together; T031/T032 together; T036–T039 together.
+- US1: T041/T042/T043 together; T044/T045/T046/T048/T049 together.
+- US2: T054/T055/T056 together; T057/T058/T061 together.
+- US3: T064–T067 together; T071/T073/T074 together after T069/T070.
+
+---
+
+## Parallel Example: User Story 1
+
+```text
+# Tests together:
+Task: "T041 columnsForWidth tests in src/features/browse/logic/__tests__/columns.test.ts"
+Task: "T042 PokemonCard tests in src/features/browse/components/__tests__/PokemonCard.test.tsx"
+Task: "T043 Browse screen state tests in src/app/__tests__/index.test.tsx"
+
+# Leaf components together:
+Task: "T044 columnsForWidth in src/features/browse/logic/columns.ts"
+Task: "T045 TypeChip in src/features/browse/components/TypeChip.tsx"
+Task: "T046 CardArtwork in src/features/browse/components/CardArtwork.tsx"
+Task: "T048 GridSkeleton in src/features/browse/components/GridSkeleton.tsx"
+Task: "T049 EndOfList in src/features/browse/components/EndOfList.tsx"
+```
+
+---
+
+## Implementation Strategy
+
+### MVP First (User Story 1 Only)
+
+1. Phase 1: Setup (T001–T008)
+2. Phase 2: Foundational (T009–T040)
+3. Phase 3: US1 (T041–T053)
+4. **STOP and VALIDATE** on the emulator and phone, then demo the MVP
+
+### Incremental Delivery
+
+1. Setup + Foundational → data layer and theme proven by tests
+2. + US1 → browsable Pokédex (MVP)
+3. + US2 → search
+4. + US3 → filters
+5. Polish → quality gates and the full walkthrough
+
+---
+
+## Notes
+
+- [P] = different files, no dependency on an incomplete task.
+- Commit after each story checkpoint (T053, T063, T076) and at the end of Setup and Polish.
+- If implementation reveals that a spec rule is wrong, stop, update spec.md (and plan.md if needed), then continue (constitution: specs are the source of truth).
