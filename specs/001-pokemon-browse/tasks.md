@@ -220,7 +220,7 @@ independently.
 - **US1 (Phase 3)**: depends on Foundational.
 - **US2 (Phase 4)**: depends on Foundational + US1 (it adds a search field above the US1 grid and extends `useVisiblePokemon`).
 - **US3 (Phase 5)**: depends on Foundational + US1. It builds on US2's `BrowseQueryContext` and `applyBrowseQuery`, so run it after US2.
-- **Polish (Phase 6)**: after all desired stories. T083 (end-of-list scroll to top) before T081/T082 so the gates and walkthrough cover it.
+- **Polish (Phase 6)**: after all desired stories.
 
 ### User Story Dependencies
 
