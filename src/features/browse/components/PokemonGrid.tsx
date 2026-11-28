@@ -1,5 +1,5 @@
 import { FlashList, type FlashListRef, type ListRenderItem } from '@shopify/flash-list';
-import { useCallback, useRef, type ReactElement, type RefObject } from 'react';
+import { useCallback, useMemo, useRef, type ReactElement, type RefObject } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
@@ -23,6 +23,8 @@ export interface PokemonGridProps {
 
 const keyExtractor = (item: DexEntry) => String(item.number);
 
+const MVCP_DISABLED = { disabled: true } as const;
+
 const renderItem: ListRenderItem<DexEntry> = ({ item }) => (
   <View style={styles.cell}>
     <PokemonCard entry={item} />
@@ -44,6 +46,11 @@ export function PokemonGrid({ items, ListEmptyComponent, topInset = 0, ref }: Po
     listRef.current?.scrollToOffset({ offset: 0, animated: !reducedMotion });
   }, [listRef, reducedMotion]);
 
+  // The space under the floating glass controls is a header item, not contentContainerStyle
+  // padding: FlashList re-measures header size changes, but not padding changes, which left the grid
+  // mis-laid (blank / under the header) after the chips row disappeared (found on device).
+  const header = useMemo(() => <View style={{ height: topInset }} />, [topInset]);
+
   const footer = useCallback(
     () => (items.length > 0 ? <EndOfList onPress={scrollToTop} /> : null),
     [items.length, scrollToTop],
@@ -58,11 +65,17 @@ export function PokemonGrid({ items, ListEmptyComponent, topInset = 0, ref }: Po
       numColumns={numColumns}
       keyExtractor={keyExtractor}
       renderItem={renderItem}
+      ListHeaderComponent={header}
+      // FlashList v2 enables this chat-style anchoring by default: on a data change it keeps the
+      // previously visible item in view, overriding our scroll-to-top and, after clearing filters,
+      // leaving the grid scrolled to a stale (even blank) offset until touched. A filtered grid
+      // must restart at the top instead (US2-6; reported on device, reproduced on the emulator).
+      maintainVisibleContentPosition={MVCP_DISABLED}
       ListFooterComponent={footer}
       ListEmptyComponent={ListEmptyComponent}
       keyboardDismissMode="on-drag"
       keyboardShouldPersistTaps="handled"
-      contentContainerStyle={[styles.content, { paddingTop: styles.content.paddingVertical + topInset }]}
+      contentContainerStyle={styles.content}
       scrollIndicatorInsets={{ top: topInset }}
     />
   );

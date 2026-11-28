@@ -82,9 +82,10 @@ export function FilterSheet({ onClose }: FilterSheetProps) {
 
   return (
     <View style={styles.root}>
-      <ScrollView contentContainerStyle={styles.content}>
-        {/* Count and "Show results" live at the top: at the 60% detent the bottom of the sheet is
-            off-screen, so nothing essential may sit there (found on the Android emulator). */}
+      {/* Fixed header block, outside the scroll area: the live count and "Show results" stay
+          visible at any detent (the sheet bottom is off-screen at 60%), and can never overlap the
+          scrolling options (reported on device). */}
+      <View style={[styles.headerBlock, { borderBottomColor: colors.border }]}>
         <View style={styles.header}>
           <Text style={[styles.title, { color: colors.textPrimary }]} accessibilityRole="header">
             Filters
@@ -118,8 +119,10 @@ export function FilterSheet({ onClose }: FilterSheetProps) {
             </Pressable>
           )}
         </View>
+      </View>
 
-        <Text style={[styles.section, { color: colors.textPrimary }]}>Types</Text>
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
+        <Text style={[styles.section, styles.firstSection, { color: colors.textPrimary }]}>Types</Text>
         <Text style={[styles.hint, { color: colors.textSecondary }]}>Pick up to two; both must match.</Text>
         <View style={styles.wrap}>
           {TYPE_NAMES.map((type) => {
@@ -161,7 +164,15 @@ export function FilterSheet({ onClose }: FilterSheetProps) {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  content: { padding: tokens.spacing.xl, gap: tokens.spacing.sm },
+  headerBlock: {
+    paddingHorizontal: tokens.spacing.xl,
+    paddingTop: tokens.spacing.xl,
+    paddingBottom: tokens.spacing.sm,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  scroll: { flex: 1 },
+  content: { padding: tokens.spacing.xl, paddingTop: tokens.spacing.sm, gap: tokens.spacing.sm },
+  firstSection: { marginTop: 0 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tokens.spacing.md },
   subheader: {
     flexDirection: 'row',
