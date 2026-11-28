@@ -11,6 +11,8 @@ export interface Palette {
   border: string;
   skeleton: string;
   skeletonHighlight: string;
+  /** Soft disc behind official artwork; doubles as its loading placeholder (decorative). */
+  artworkDisc: string;
   accent: string;
   onAccent: string;
   error: string;
@@ -28,6 +30,7 @@ export const palettes: Record<ColorScheme, Palette> = {
     border: '#D9DDE6',
     skeleton: '#E4E7EE',
     skeletonHighlight: '#F1F3F7',
+    artworkDisc: 'rgba(255, 255, 255, 0.55)',
     accent: '#C62828',
     onAccent: '#FFFFFF',
     error: '#B3261E',
@@ -41,6 +44,7 @@ export const palettes: Record<ColorScheme, Palette> = {
     border: '#2A2F3A',
     skeleton: '#1F232C',
     skeletonHighlight: '#2A2F3A',
+    artworkDisc: 'rgba(255, 255, 255, 0.08)',
     accent: '#C62828',
     onAccent: '#FFFFFF',
     error: '#FF8A80',
