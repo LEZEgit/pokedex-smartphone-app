@@ -119,6 +119,12 @@ independently.
 - [X] T051 [US1] Implement `PokemonGrid` on FlashList v2: `numColumns` from `columnsForWidth(useWindowDimensions().width)`, stable `keyExtractor` (data-model.md `DexEntry.number`), memoized `renderItem`, `ListFooterComponent={EndOfList}`, testID `browse-grid` (research R8, FR-001, FR-004, FR-022), in `src/features/browse/components/PokemonGrid.tsx`
 - [X] T052 [US1] Implement `useVisiblePokemon()` (US1 version: maps `useDexIndex()` to `VisiblePokemonResult` with all entries, `isFiltered: false`) per contracts/data-layer.md in `src/features/browse/hooks/useVisiblePokemon.ts`
 - [X] T053 [US1] Implement `BrowseScreen`: `loading → GridSkeleton`, `error → ErrorState` (testIDs `browse-error`/`browse-error-retry`), `ready → PokemonGrid`; themed background; screen title "FandomDex", in `src/features/browse/BrowseScreen.tsx`; make `src/app/index.tsx` a one-line default re-export of it (FR-015, FR-017)
+### Device-validation fixes for User Story 1 (added 2026-11-29; IDs appended so earlier references stay stable)
+
+- [X] T083 [US1] Write tests: an artwork that neither loads nor errors within `ARTWORK_LOAD_TIMEOUT_MS` shows `pokemon-card-{n}-retry` (fake timers), a loaded artwork never does, and a failed artwork returns to `pokemon-card-{n}-artwork` when the reconnect epoch increments, in `src/features/browse/components/__tests__/PokemonCard.recovery.test.tsx` (FR-018)
+- [X] T084 [US1] Implement the connectivity module per research R7b: NetInfo listener → reconnect epoch (`useReconnectEpoch()` via `useSyncExternalStore`) + TanStack `onlineManager`; start it from `DataLayerProvider`; add the NetInfo Jest mock to `jest.setup.ts`. File: `src/data/network/connectivity.ts`
+- [X] T085 [US1] Add the per-attempt load watchdog (`ARTWORK_LOAD_TIMEOUT_MS = 15000` in `src/data/dex/artwork.ts`) and auto-retry on reconnect epoch to `useArtworkState`/`CardArtwork` in `src/features/browse/components/CardArtwork.tsx` (research R7, FR-018)
+
 - [ ] T054 [US1] Validate US1 on the Android emulator and on the phone in light and dark mode using quickstart.md rows 1–6 (including airplane-mode relaunch for FR-020); measure SC-002 by logging (dev builds only, in `src/data/dex/useDexIndex.ts`) the time from launch to index ready, on first launch over 4G-like conditions and on a cached relaunch, and record both results in the commit message; fix any defects found. Commit "feat(001): US1 browse grid"
 
 **Checkpoint**: User Story 1 is a complete, shippable MVP.
@@ -187,6 +193,7 @@ independently.
 - [ ] T078 [P] Reduced-motion audit with the OS setting on (quickstart.md row 13): no shimmer, no press scale, no image fade, in `src/shared/components/` and `src/features/browse/components/CardArtwork.tsx`
 - [ ] T079 Performance pass (quality gate 5): run the Perf Monitor in Expo Go, then a dev build via `npx expo run:android` on a 120 Hz profile; fling the full list with and without filters; fix any dropped frames (check `PokemonCard` memoization, image sizes, inline props) in `src/features/browse/components/`
 - [ ] T080 Add `README.md` at the repo root: what FandomDex is, prerequisites, run/test commands, and links to `specs/001-pokemon-browse/` and the constitution
+- [X] T083 UI interaction: make the `EndOfList` text pressable so tapping "End of Pokédex" scrolls the grid back to the first card. Keep it understated: same `textSecondary` text and size as today (no underline, button styling or accent colour), only the subtle `PressableScale` press feedback, with a hit area of at least `tokens.layout.minTouchTarget`. `EndOfList` takes an `onPress` prop; `PokemonGrid` passes a callback that calls the FlashList ref's `scrollToOffset({ offset: 0, animated })`, with `animated: false` under `useReducedMotion()` (reuse the grid ref from T063 if it exists). Accessibility: role `button`, label "End of Pokédex", hint "Scrolls back to the top" (contracts/ui-browse.md). Extend the `PokemonGrid` test in `src/features/browse/__tests__/BrowseScreen.test.tsx` to press `browse-end` and assert the scroll call. Files: `src/features/browse/components/EndOfList.tsx`, `src/features/browse/components/PokemonGrid.tsx`. Run before T081/T082
 - [ ] T081 Run quality gates 1–3: `npm run typecheck`, `npx expo lint`, `npx jest`, all with zero errors
 - [ ] T082 Run the full quickstart.md manual walkthrough (rows 1–14) on the emulator and the phone in light and dark mode (quality gate 4), and mark any failures as defects to fix before closing the feature. Commit "chore(001): polish and validation"
 
@@ -204,7 +211,7 @@ independently.
 - **US1 (Phase 3)**: depends on Foundational.
 - **US2 (Phase 4)**: depends on Foundational + US1 (it adds a search field above the US1 grid and extends `useVisiblePokemon`).
 - **US3 (Phase 5)**: depends on Foundational + US1. It builds on US2's `BrowseQueryContext` and `applyBrowseQuery`, so run it after US2.
-- **Polish (Phase 6)**: after all desired stories.
+- **Polish (Phase 6)**: after all desired stories. T083 (end-of-list scroll to top) before T081/T082 so the gates and walkthrough cover it.
 
 ### User Story Dependencies
 

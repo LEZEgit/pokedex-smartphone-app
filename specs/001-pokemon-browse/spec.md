@@ -22,6 +22,10 @@
 
 - Q: Search and filters need an index of all 1,025 Pokémon anyway, so should the grid still load Pokémon page by page from the network? → A: No. The app loads a compact index of all 1,025 Pokémon (number, name, types) in one initial load and stores it on the device. The whole grid is then available; only each card's official artwork loads as it scrolls into view. Mid-scroll network failures affect artwork only (per-card placeholder with retry).
 
+### Device-validation amendment 2026-11-29
+
+- Q: After the connection drops mid-scroll and returns, some cards stayed blank (no artwork, no retry) even after reloading. How must artwork recover? → A: A download that neither loads nor fails within 15 seconds counts as failed (placeholder + retry), so no card stays blank indefinitely; and failed artwork retries automatically as soon as the connection returns, without scrolling or tapping.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Browse the Pokédex grid (Priority: P1)
@@ -61,8 +65,9 @@ when expected.
    that, once the connection is back, loads the grid.
 6. **Given** the grid is showing and the connection drops, **When** the user scrolls to cards
    whose artwork has never been loaded, **Then** those cards show a neutral placeholder while
-   their number, name, and types stay visible, and the artwork loads automatically when the
-   card is shown again after the connection returns (or when the user taps the placeholder).
+   their number, name, and types stay visible; as soon as the connection returns, the artwork of
+   every card on screen loads automatically without scrolling or tapping (tapping the
+   placeholder or scrolling the card back into view also retries).
 7. **Given** a Pokémon's official artwork is missing or fails to load, **When** its card is shown,
    **Then** a neutral placeholder image is displayed instead and the rest of the card is
    unaffected.
@@ -152,6 +157,8 @@ without search text, and confirm the grid shows exactly the expected Pokémon.
 - **Relaunch while offline**: if the index was stored in an earlier session, the full grid of
   1,025 Pokémon appears without any error; artwork seen before is shown, and artwork never
   seen shows the placeholder.
+- **Stalled download**: an artwork download that hangs (e.g. on a dropped connection) is treated as
+  failed after 15 seconds, so a card never stays blank indefinitely.
 - **Slow connection**: placeholder cards keep their final size so the layout does not shift
   when real content arrives.
 - **Long names** (e.g. Fletchinder, Crabominable): name stays readable without overlapping the
@@ -218,9 +225,10 @@ without search text, and confirm the grid shows exactly the expected Pokémon.
   in the artwork area, without changing the card's size.
 - **FR-017**: When the initial load fails, a full-screen error MUST explain the problem in
   plain language and offer a Retry action.
-- **FR-018**: When a card's artwork fails to load, the card MUST show a neutral placeholder
-  while keeping its number, name, and types visible, and MUST retry loading when the card is
-  shown again or when the user taps the placeholder.
+- **FR-018**: When a card's artwork fails to load, or has neither loaded nor failed within 15
+  seconds, the card MUST show a neutral placeholder while keeping its number, name, and types
+  visible. It MUST retry automatically when the device's connection returns, and also when the
+  card is shown again or the user taps the placeholder.
 - **FR-019**: When search and/or filters match nothing, an empty state MUST say so and offer a
   one-tap action to clear the search and filters.
 - **FR-020**: Once loaded, the index of all 1,025 Pokémon and every artwork image already shown

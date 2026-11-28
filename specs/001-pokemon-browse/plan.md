@@ -23,7 +23,8 @@ React Native 0.88
 Reanimated 4, React Native Gesture Handler, expo-image (all from the default template);
 **added**: `@shopify/flash-list` v2, `@tanstack/react-query` v5,
 `@tanstack/react-query-persist-client`, `@tanstack/query-async-storage-persister`, `expo-sqlite`
-(kv-store). See Dependency Justification.
+(kv-store), `@react-native-community/netinfo` (added 2026-11-29, research R7b). See Dependency
+Justification.
 
 **Storage**: Persisted TanStack Query cache in `expo-sqlite/kv-store` (Dex index, ~60 KB);
 expo-image disk cache (artwork). No backend.
@@ -72,6 +73,7 @@ All Technical Context unknowns are resolved in [research.md](./research.md) (R1â
 | `@shopify/flash-list` | Smooth 120fps grid of 1,025 image cards | `FlatList` mounts/unmounts instead of recycling and drops frames on large image grids | 1 package, JS-only on the new architecture, in Expo Go |
 | `@tanstack/react-query` | Index fetch status, retry with backoff, de-duplication; reused heavily by feature 002 | A hand-written equivalent would duplicate a well-tested library, then grow for 002 | ~13 KB gzipped |
 | `@tanstack/react-query-persist-client` + `@tanstack/query-async-storage-persister` | Persist the query cache across restarts (FR-020) | Manual persistence would duplicate cache serialization and hydration logic | Small, same maintainers |
+| `@react-native-community/netinfo` | Detect the connection returning, to auto-retry failed artwork (FR-018) and resume queries | No built-in connectivity API in React Native; ships in Expo Go; documented TanStack Query integration | 1 package, in Expo Go |
 | `expo-sqlite` (`kv-store`) | AsyncStorage-compatible storage for the persister | Expo has no other built-in key-value store; first-party and in Expo Go | First-party Expo module |
 
 Rejected additions: `@gorhom/bottom-sheet` (native form sheet suffices, kept as documented fallback

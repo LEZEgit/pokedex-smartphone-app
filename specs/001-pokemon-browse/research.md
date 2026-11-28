@@ -97,9 +97,30 @@ Each entry: **Decision**, **Rationale**, **Alternatives considered**. Versions w
   `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/{id}.png`
   (verified 200 OK, ~118 KB, 475×475, about 3× a 150 pt card). On error, show a neutral placeholder;
   retry by bumping a per-card retry key on tap or when the card is recycled back into view.
+- **Watchdog (added after device validation, 2026-11-29)**: React Native's shared OkHttp client,
+  which expo-image uses on Android, has **no connect/read timeouts**. A download stalled by a
+  dropped connection therefore never fails, leaving the card blank, and a few stalled downloads
+  can starve the image loader's small thread pool. Each card arms a 15 s watchdog
+  (`ARTWORK_LOAD_TIMEOUT_MS`) per attempt; if neither `onLoad` nor `onError` fires, the card is
+  marked failed and the `<Image>` unmounts, which makes Glide cancel the OkHttp call (closing the
+  socket and freeing the thread). Setting native OkHttp timeouts would need a custom dev build;
+  it is not possible in Expo Go, so it is deferred.
 - **Rationale**: Included in the default Expo template; built-in disk cache and downscaling keep
   scrolling smooth. Meets FR-016/FR-018 and spec scenarios 6–7.
 - **Alternatives**: React Native `<Image>` (weaker caching, no recycling key).
+
+## R7b. Connectivity signal (added 2026-11-29)
+
+- **Decision**: `@react-native-community/netinfo` feeds a tiny data-layer module
+  (`src/data/network/connectivity.ts`) that (a) increments a *reconnect epoch* whenever the device
+  goes from offline to online, which failed cards subscribe to and auto-retry on (FR-018), and
+  (b) drives TanStack Query's `onlineManager`, so queries pause while offline and the index retries
+  on reconnect.
+- **Rationale**: FR-018 requires retry *when the connection returns*; only an OS connectivity
+  signal can detect that. NetInfo is the standard module, ships in Expo Go, and is the documented
+  TanStack Query integration for React Native.
+- **Alternatives**: periodic retry with backoff (no dependency, but retries blindly and recovers
+  slower); polling a URL (wasteful, violates fair use).
 
 ## R8. Grid performance at 120fps
 
