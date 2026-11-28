@@ -1,0 +1,13 @@
+# Claude Code local settings (may contain personal permissions/tokens)
+.claude/settings.local.json
+
+# Node / Expo (Expo's scaffold will extend this)
+node_modules/
+.expo/
+dist/
+web-build/
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
