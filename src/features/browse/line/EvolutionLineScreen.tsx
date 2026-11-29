@@ -204,6 +204,7 @@ export function EvolutionLineScreen() {
           entrance={entrance}
           metrics={metrics}
           viewportHeight={height}
+          reducedMotion={reducedMotion}
         />
       </Animated.View>
     </View>

@@ -115,6 +115,8 @@ export interface EvolutionCarouselProps {
   entrance: SharedValue<number>;
   metrics: StackMetrics;
   viewportHeight: number;
+  /** Reduced motion: the edges start in place; the screen only fades the stack in and out (FR-025). */
+  reducedMotion: boolean;
 }
 
 function StackCard({
@@ -126,6 +128,7 @@ function StackCard({
   stackY,
   entrance,
   metrics,
+  reducedMotion,
 }: {
   entry: DexEntry;
   position: number;
@@ -135,6 +138,7 @@ function StackCard({
   stackY: SharedValue<number>;
   entrance: SharedValue<number>;
   metrics: StackMetrics;
+  reducedMotion: boolean;
 }) {
   const { colors, typeColors } = useAppTheme();
   const { step, slotTop, cardHeight } = metrics;
@@ -146,7 +150,8 @@ function StackCard({
   // hidden behind the last visible one.
   const cardStyle = useAnimatedStyle(() => {
     const s = scrollY.get();
-    const e = peekPhase(entrance.get());
+    // Reduced motion: edges are in place from the start (no slide-out), FR-025 / T078.
+    const e = reducedMotion ? 1 : peekPhase(entrance.get());
     const r = position - stackY.get() / step;
     const distance = Math.abs(r);
     const behind = Math.min(distance, carouselVisiblePeeks);
@@ -167,7 +172,7 @@ function StackCard({
   const scrimStyle = useAnimatedStyle(() => {
     const r = position - stackY.get() / step;
     const behind = Math.min(Math.abs(r), carouselVisiblePeeks);
-    return { opacity: behind * stackDimStep * peekPhase(entrance.get()) };
+    return { opacity: behind * stackDimStep * (reducedMotion ? 1 : peekPhase(entrance.get())) };
   });
 
   // Cards behind show only their tinted edge: a cover in the card's own tint hides the content,
@@ -222,6 +227,7 @@ export function EvolutionCarousel({
   entrance,
   metrics,
   viewportHeight,
+  reducedMotion,
 }: EvolutionCarouselProps) {
   const [settled, setSettled] = useState(true);
   const total = members.length;
@@ -286,6 +292,7 @@ export function EvolutionCarousel({
               stackY={stackY}
               entrance={entrance}
               metrics={metrics}
+              reducedMotion={reducedMotion}
             />
           );
         })}
