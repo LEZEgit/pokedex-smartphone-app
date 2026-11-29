@@ -7,6 +7,8 @@ generation, and switch to **Base forms only** to collapse each evolution line in
 that opens into a swipeable evolution stack. Everything keeps working offline once the Pokédex has
 loaded.
 
+**Repository:** [github.com/LEZEgit/pokedex-smartphone-app](https://github.com/LEZEgit/pokedex-smartphone-app)
+
 > Non-commercial portfolio project. Pokémon names, data and artwork come from
 > [PokéAPI](https://pokeapi.co/); the app is not published to app stores.
 
@@ -69,14 +71,3 @@ src/
 scripts/              Development-time generators (evolution data)
 specs/                Spec-driven development artifacts
 ```
-
-## How it was built
-
-FandomDex follows spec-driven development with [GitHub Spec Kit](https://github.com/github/spec-kit):
-every feature goes from a specification to a plan, a task list and an implementation, and the specs
-stay the source of truth.
-
-- Project principles: [`.specify/memory/constitution.md`](.specify/memory/constitution.md)
-- Feature 001, Browse Pokémon: [`specs/001-pokemon-browse/`](specs/001-pokemon-browse/)
-  ([spec](specs/001-pokemon-browse/spec.md), [plan](specs/001-pokemon-browse/plan.md),
-  [tasks](specs/001-pokemon-browse/tasks.md), [manual test guide](specs/001-pokemon-browse/quickstart.md))
