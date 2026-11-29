@@ -33,6 +33,18 @@
 - Q: Which parts of FandomDex should be Liquid Glass? → A: The floating controls layer only (header, search bar, filter button, active-filter chips, filter sheet, and buttons such as Retry, Clear and artwork retry). Cards stay solid, type-tinted content and scroll underneath the glass.
 - Q: What should glass look like where native Liquid Glass is not available (Android, iOS < 26)? → A: A frosted translucent surface (no blur) with a light highlight border.
 
+### Base-forms amendment 2026-11-30 (owner request after the MVP, User Story 4)
+
+Source: [future-animation-suggestion.md](../future-animation-suggestion.md), parked 2026-11-29 and picked up after US1–US3.
+
+- Q: Where does the "Base forms only" collapse belong? → A: A new User Story 4 (P4) in this feature, built after US3; the Polish phase runs after it so its gates cover it.
+- Q: Tapping an evolved card in the evolution stack should open the detail page, but the detail screen is feature 002. What happens here? → A: Press feedback only, like grid cards (FR-006); feature 002 adds navigation from both the grid and the stack.
+- Q: Where does evolution data come from? → A: A static map bundled with the app, generated once at development time from PokéAPI evolution chains. No runtime requests, works offline.
+- Q: The collapse animation "blurs" the non-base cards. Real blur or an equivalent? → A: Dim and shrink (no blur library, consistent with the constitution's glass constraint and the 120fps target).
+- Q: What counts as a base form? → A: The first stage of an evolution line, including baby Pokémon (Pichu is the base of Pikachu and Raichu). Pokémon that do not evolve are their own base form and stay in the collapsed grid without a stack.
+- Q: Which gesture brings the next evolved card to the front of the stack? → A: Swiping up, like scrolling down a list: the next card rises from beneath into the front slot; swiping down goes back.
+- Approval: the owner approved the US4 spec, plan and tasks on 2026-11-30, together with the `/speckit-analyze` remediations (constitution "Human review").
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Browse the Pokédex grid (Priority: P1)
@@ -152,6 +164,61 @@ without search text, and confirm the grid shows exactly the expected Pokémon.
 
 ---
 
+### User Story 4 - Collapse to base forms and explore evolution lines (Priority: P4)
+
+A fan who wants a tidier overview turns on "Base forms only". The grid collapses so that only the
+first stage of each evolution line remains (Bulbasaur, Charmander, Squirtle, Pichu…). As it
+collapses, the evolved Pokémon on screen visibly slide beneath their base card, so the fan sees
+where they went, and each base card that has evolutions shows cards stacked under it. Tapping a
+stacked base card lifts its evolution line into a vertical stack in the middle of the screen with
+the base card in front and the evolved forms peeking out beneath it; swiping up brings each evolved
+form to the front. Going back reshuffles the stack with the base card on top and returns it to its
+place in the grid.
+
+**Why this priority**: It adds delight and a new way to explore (evolution lines) on top of a grid
+that is already complete. The app is fully useful without it.
+
+**Independent Test**: Turn the switch on and off at several scroll positions (top, middle, near
+Pikachu #0025, the end), then open and close stacks for a three-stage line (Bulbasaur), a branching
+line (Eevee), a line with a baby form (Pichu) and a Pokémon that does not evolve (Tauros), and
+confirm grid contents, animations and back behaviour, with reduced motion off and on.
+
+**Acceptance Scenarios**:
+
+1. **Given** the full grid is showing, **When** the user turns on "Base forms only", **Then** only
+   base forms remain, in dex order (e.g. #0001 Bulbasaur, #0004 Charmander, #0007 Squirtle), and
+   Pokémon that do not evolve (e.g. #0128 Tauros, #0132 Ditto) stay in the grid.
+2. **Given** cards are on screen, **When** the switch is turned on, **Then** the visible base cards
+   float up slightly, the visible evolved cards dim and shrink and slide beneath their base card
+   (or fade out where their base is not on screen, e.g. Pikachu, whose base is Pichu #0172), and
+   the base cards then settle into the collapsed grid, with the first visible base card staying in
+   place so the user does not lose their position. Cards off screen are not animated.
+3. **Given** "Base forms only" is on, **When** the user looks at a base card that has evolutions,
+   **Then** a sliver of stacked cards shows beneath it, and the screen reader announces how many
+   evolutions it holds.
+4. **Given** "Base forms only" is on, **When** the user taps a stacked base card, **Then** the card
+   moves from its place in the grid to the centre of the screen above a dimmed grid, and its
+   evolved forms appear stacked beneath it, each showing only a small portion, in evolution order.
+5. **Given** the evolution stack is open, **When** the user swipes up, **Then** the next evolved
+   form rises to the front as a full card; swiping down returns to the previous one, and tapping a
+   partly shown card brings it to the front.
+6. **Given** the evolution stack is open, **When** the user taps the front card, **Then** it shows
+   press feedback (opening that Pokémon's detail screen is added by feature 002).
+7. **Given** the evolution stack is open, **When** the user goes back (close button, tapping the
+   dimmed background, or the Android back action), **Then** the cards reshuffle so the base card is
+   in front, the evolved cards tuck beneath it, and the base card travels back to its original place
+   in the grid.
+8. **Given** "Base forms only" is on, **When** the user turns it off, **Then** the evolved cards on
+   screen slide out from beneath their base cards to their places in the full grid, keeping the
+   user's position.
+9. **Given** "Base forms only" is on together with search text or filters, **When** results update,
+   **Then** only base forms that match every condition are shown; if none match, the empty state
+   says that "Base forms only" is on, and its action clears the search, the filters and the switch.
+10. **Given** the OS reduced-motion setting is on, **When** the switch is toggled or a stack is
+    opened or closed, **Then** the change happens with a simple fade instead of the motion above.
+
+---
+
 ### Edge Cases
 
 - **Search plus filters with zero results**: the empty state names what is active (search
@@ -181,6 +248,23 @@ without search text, and confirm the grid shows exactly the expected Pokémon.
   labels are unchanged.
 - **Scrolling under the header**: cards scroll underneath the glass header and stay legible through
   it; the first card is never hidden behind the header at rest.
+- **Base form far away in the dex** (e.g. Pikachu #0025 → Pichu #0172): when collapsing, an evolved
+  card whose base is not on screen fades out in place instead of sliding; when expanding, it fades in.
+- **Branching evolution lines** (e.g. Eevee's 9 members, Tyrogue, Wurmple): every member is in the
+  stack, ordered by evolution stage, then dex number.
+- **Pokémon that do not evolve**: no stacked-cards hint and no stack; tapping gives press feedback only.
+- **Switch tapped again mid-animation**: the switch is disabled until the transition finishes, so
+  the grid never shows a half-collapsed state.
+- **Toggling keeps the place**: unlike search and filter changes (which return to the top), toggling
+  "Base forms only" keeps the user's position (FR-030).
+- **Screen rotated or resized while a stack is open**: closing the stack fades it out instead of
+  flying to a grid position that no longer exists.
+- **Stack opened before the Pokédex has loaded** (e.g. Android restores the app on the stack after
+  a restart): the stack closes straight back to the grid, which shows its normal loading or error
+  state (FR-015, FR-017).
+- **No base form on screen when collapsing** (e.g. a screen of evolved Pokémon whose bases are far
+  away): the base of the first visible card becomes the anchor and is placed at the top of the
+  visible area (FR-030).
 
 ## Requirements *(mandatory)*
 
@@ -230,6 +314,35 @@ without search text, and confirm the grid shows exactly the expected Pokémon.
   MUST apply selections immediately, MUST show the live number of matching Pokémon, and MUST be
   dismissible by a "Show results" action, by swiping down, or by tapping outside it.
 
+#### Base forms & evolution lines (User Story 4)
+
+- **FR-028**: The browse screen MUST offer a "Base forms only" switch in the floating controls
+  layer, off by default and kept for the session like search and filters (FR-021).
+- **FR-029**: When the switch is on, the grid MUST show only base forms (the first stage of each
+  evolution line, including baby Pokémon and Pokémon that do not evolve) in dex order, combined with
+  search and filters: an entry is shown only if it is a base form and matches every other condition.
+- **FR-030**: Turning the switch on or off MUST animate the cards currently on screen as described
+  in US4-2 and US4-8, finishing with the first visible base card at the same on-screen position
+  (if no base form is on screen, the base of the first visible card is placed at the top of the
+  visible area). Off-screen cards are not animated. The switch MUST be disabled while the
+  transition runs.
+- **FR-031**: While the switch is on, each base card that has evolutions MUST show a stacked-cards
+  hint, and tapping it MUST open its evolution stack. Base cards without evolutions keep FR-006
+  behaviour.
+- **FR-032**: The evolution stack MUST show every member of the line (all branches), ordered by
+  evolution stage, then dex number, with the base card in front and the others partly visible
+  beneath it. Swiping up MUST bring the next card to the front and swiping down the previous one,
+  and tapping a partly visible card MUST bring it to the front; the visible part of each such card
+  MUST be at least 44 pt tall (FR-024). Screen readers MUST be able to move
+  between cards (next/previous actions), hear the position ("2 of 3"), and close the stack.
+- **FR-033**: Closing the stack (close button, tapping the dimmed background, or Android back) MUST
+  play the return animation in US4-7 within SC-008's 0.6 seconds from any front card: the
+  reshuffle takes the same time however far down the stack the user is, and when the base is more
+  than two cards away the front card cross-fades to the base instead of scrolling back. If the base
+  card's grid position is no longer available, the stack MUST fade out instead.
+- **FR-034**: Evolution data MUST be bundled with the app, so FR-029 to FR-033 work offline and add
+  no network requests.
+
 #### States & feedback
 
 - **FR-015**: During the initial load, the screen MUST show placeholder cards matching the
@@ -243,7 +356,8 @@ without search text, and confirm the grid shows exactly the expected Pokémon.
   visible. It MUST retry automatically when the device's connection returns, and also when the
   card is shown again or the user taps the placeholder.
 - **FR-019**: When search and/or filters match nothing, an empty state MUST say so and offer a
-  one-tap action to clear the search and filters.
+  one-tap action to clear the search and filters (and to turn off "Base forms only" when it is on,
+  US4-9).
 - **FR-020**: Once loaded, the index of all 1,025 Pokémon and every artwork image already shown
   MUST be stored on the device, so the full grid stays browsable, searchable, and filterable
   offline, including after the app is closed and reopened. Artwork never loaded before shows
@@ -280,7 +394,10 @@ without search text, and confirm the grid shows exactly the expected Pokémon.
 - **Generation**: a numbered era of the Pokédex (I–IX), each covering a known range of dex
   numbers and associated with a region (e.g. Generation I — Kanto).
 - **Browse query**: the user's current view settings. Attributes: search text, selected
-  types, selected generation. Lives for the session only.
+  types, selected generation, and whether "Base forms only" is on. Lives for the session only.
+- **Evolution line**: the Pokémon connected by evolution, e.g. Pichu → Pikachu → Raichu. Attributes:
+  its members in evolution order; the first member is the base form. Every Pokémon belongs to exactly
+  one line (a Pokémon that does not evolve forms a line of one).
 
 ## Success Criteria *(mandatory)*
 
@@ -300,6 +417,8 @@ without search text, and confirm the grid shows exactly the expected Pokémon.
 - **SC-006**: Every error and empty state offers a recovery action reachable with a single tap.
 - **SC-007**: In informal testing, at least 4 out of 5 testers find a requested Pokémon on
   their first attempt without guidance, and describe browsing as smooth.
+- **SC-008**: Toggling "Base forms only", opening an evolution stack and closing it each finish
+  within 0.6 seconds, with no visible stutter at the device's native refresh rate.
 
 ## Assumptions
 
@@ -322,5 +441,12 @@ without search text, and confirm the grid shows exactly the expected Pokémon.
 - **Forms**: only base species appear in the grid. Alternate forms (Mega Evolutions, regional
   variants, Gigantamax, cosmetic forms) are out of scope here and may be shown on the detail
   screen (feature 002).
+- **"Base form" vs "base species"**: "base species" above means a species without its alternate
+  forms (one card per dex number). "Base form" in User Story 4 means the first stage of an evolution
+  line. Evolution lines are species-level, as in PokéAPI's evolution chains.
+- **Evolution data**: generated once from PokéAPI evolution chains at development time and bundled
+  (FR-034). The dex is fixed at #0001–#1025 for this feature, so the data does not change at runtime.
+- **Evolution stack navigation**: tapping cards in the stack gives press feedback only; navigation
+  to the detail screen is delivered by feature 002.
 - **Out of scope**: favorites, teams, sorting, pull-to-refresh, sharing, and an in-app theme switch (the theme follows the system setting).
 - **Display names**: English names only.

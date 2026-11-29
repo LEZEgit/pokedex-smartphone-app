@@ -237,3 +237,82 @@ Each entry: **Decision**, **Rationale**, **Alternatives considered**. Versions w
   hand-written type guards in `src/data/pokeapi/guards.ts` before mapping to domain types.
 - **Rationale**: Principle III (no `any`, narrow untrusted data) without adding a schema library.
 - **Alternatives**: Zod/Valibot (nicer API, but a new dependency for three small response shapes).
+
+## R15. Evolution data for "Base forms only" (added 2026-11-30, User Story 4)
+
+- **Decision**: A one-off Node script, `scripts/generate-evolutions.mjs`, reads PokéAPI's
+  `/evolution-chain?limit=1000` list, then each chain (concurrency ≤ 4, for fair use), walks
+  `chain.evolves_to` stage by stage, takes species ids from the URLs, drops ids > 1025, orders each
+  line by stage then dex number, checks that every id 1–1025 appears exactly once, and writes
+  `src/data/dex/evolutions.generated.ts`. The output is committed, and the app never calls the
+  evolution endpoints at runtime (FR-034). `src/data/dex/evolutions.ts` builds lookup maps from it.
+- **Rationale**: About 540 chain requests would break the first-launch target (SC-002) if done at
+  runtime, and evolution data for a fixed dex never changes. A bundled table of about 1,025 numbers
+  is a few KB, works offline from the first launch, and keeps the persisted index schema unchanged.
+  Principle IV is respected: the app's only network module is still `src/data/pokeapi/client.ts`.
+  The script is development tooling outside `src/` (ESLint override for `scripts/`).
+- **Alternatives**: runtime fetch of all chains (slow first launch, ~540 requests); PokéAPI GraphQL
+  (one request, but a second API surface and a beta service); per-species `evolves_from_species`
+  (1,025 requests).
+
+## R16. Base-forms grid transition (added 2026-11-30, User Story 4)
+
+- **Decision**: Animate an **overlay of snapshots**, not the recycled list. Cells have a fixed size
+  and the column count is known, so every card's on-screen rect is pure arithmetic:
+  `rect(i) = (padding + (i mod cols) × cellW, topInset + padding + floor(i / cols) × cellH − scrollY)`.
+  A pure planner, `planGridTransition`, takes the visible range before the change, the new item list,
+  columns, cell sizes and scroll offset, and returns per visible card a role (`base`: lifts, then
+  moves to its new rect; `tucked`: dims, shrinks and slides to its base's final rect, drawn beneath
+  it; `fade`: its base is not on screen, so it fades in place), plus the anchor scroll offset that
+  keeps the first visible base card at the same y. The screen then (1) renders
+  `GridTransitionOverlay` with those cards at their from-rects, (2) hides the real grid, swaps its
+  data and jumps to the anchor offset without animation, (3) runs one Reanimated `progress` shared
+  value from 0 to 1 over `tokens.motion.collapseDuration`; each card interpolates its phase on the
+  UI thread (lift 0–0.3, tuck 0.2–0.7, settle 0.6–1), and (4) on finish reveals the grid and
+  unmounts the overlay. Expanding runs the same plan in reverse. Only visible cards are animated
+  (about 8–12 on a phone, up to about 30 on a tablet). The browse screen's existing
+  scroll-to-top on query change (US2-6) MUST skip changes that only flip `baseOnly`.
+- **Anchor fallback**: when no base form is visible at collapse time, the anchor is the base of the
+  first visible card, placed at the top of the visible area (FR-030).
+- **Deferred query and concurrent changes**: `useVisiblePokemon` derives items from a deferred
+  query, so the transition starts when the deferred query's `baseOnly` flips (the items the planner
+  needs are then ready), not when the switch is pressed. If any other query change (search text,
+  filters) arrives while a transition runs, the transition jumps to its end state immediately and
+  the normal update applies.
+- **Rationale**: FlashList recycles cells, so layout animations on its items are unreliable during a
+  data swap. A short-lived overlay of a few dozen cards is cheap, deterministic, testable as pure
+  math, and runs off the JS thread (Principle I). Dim and shrink replace blur (no blur libraries,
+  constitution constraint).
+- **Reduced motion**: no overlay; the grid cross-fades (≤ `tokens.motion.fadeIn`) or swaps instantly.
+- **Alternatives**: Reanimated layout animations on list items (break under recycling); animating
+  the whole grid (too many views); real blur via `expo-blur` (new dependency, frame-time risk on
+  Android, disallowed by the constitution constraint).
+
+## R17. Evolution stack and its open/close choreography (added 2026-11-30, User Story 4)
+
+- **Decision**: Expo Router route `/line/[base]` presented as `transparentModal` with
+  `animation: 'none'`, so back navigation (Android back, programmatic) is native while all motion is
+  ours. A small `LineTransitionProvider` (context, mounted in the root layout) holds the tapped base
+  number and its window rect (from `measureInWindow` on press), and tells the grid which card to
+  hide while the stack is open. The stack is a vertical Reanimated `Animated.ScrollView` with
+  `snapToInterval` = card height − `tokens.layout.carouselPeek` and `decelerationRate="fast"`, so
+  swiping up advances to the next card like scrolling a list (owner decision 2026-11-30). A
+  `useAnimatedScrollHandler` interpolates each card's translateY, scale, opacity and zIndex from the
+  scroll position, so cards beneath show only their top edge. The scroll view gives momentum,
+  snapping and accessibility scrolling for free. **Open**: the backdrop fades in, the base card
+  flies from the stored rect to the centre slot, then the evolved cards slide out beneath it.
+  **Close** (close button, backdrop tap, or Android back intercepted via the navigation
+  prevent-remove API; check the SDK 58 import path in the Expo docs, per AGENTS.md): bring the
+  base back to the front (the reshuffle) in a fixed `tokens.motion.carouselRestack`, by driving the
+  scroll position from a shared value with `withTiming` and Reanimated `scrollTo` when the base is
+  at most two cards away, or by cross-fading the front card to the base otherwise; then tuck the
+  evolved cards under the base, fly the base back to the stored rect, fade the backdrop, then
+  `router.back()` and unhide the grid card. `carouselRestack + carouselDuration ≤ 600` ms keeps the
+  close within SC-008. If the Pokédex index is not ready (e.g. Android restored the app on this
+  route), the screen calls `router.back()` at once and the grid shows its own loading/error state. If
+  the stored rect is stale (window size changed), the stack fades out instead.
+- **Rationale**: The route keeps back behaviour correct on both platforms, and feature 002 can later
+  push the detail screen from the stack. Driving motion from shared values keeps it on the UI thread.
+- **Alternatives**: an in-screen overlay with a manual `BackHandler` (re-implements navigation);
+  Reanimated shared element transitions (experimental); a horizontal pager (does not match the
+  owner's vertical stack design).

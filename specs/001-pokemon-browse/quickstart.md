@@ -50,11 +50,16 @@ Run each scenario on **both** the emulator and the phone, in **light and dark** 
 | 12 | Toggle system dark mode while on screen | Theme switches live; all text legible | FR-023 |
 | 13 | Enable OS reduced motion | No shimmer/scale; images appear without fade | FR-025 |
 | 14 | TalkBack (Android) / VoiceOver (iOS) sweep | Every control announced with the labels in ui-browse.md | FR-024, SC-005 |
+| 15 | At the top of the grid, turn on Base forms only, then off | Bases lift, evolved cards dim/shrink and slide under them, grid settles with only bases and no lost position; off reverses it | US4-1, US4-2, US4-8, FR-030 |
+| 16 | Scroll to #0025 Pikachu, toggle on | Pikachu/Raichu fade (their base Pichu #0172 is off screen); Tauros/Ditto stay with no stack hint | US4-2, edge cases |
+| 17 | Base forms on: tap Bulbasaur, then Eevee; swipe up/down in the stack; tap a peeking card; tap the front card | Card flies to centre, evolutions peek beneath; swipe up brings the next card forward; Eevee shows 9 cards; front card shows press feedback only | US4-4…6, FR-032 |
+| 18 | Close the stack three ways (Close, backdrop, Android back) from a non-base front card; repeat with reduced motion on | Reshuffle to base, base flies back to its grid spot; reduced motion: fades only | US4-7, US4-10, FR-033 |
 
 ## Performance check (quality gate 5)
 
 1. Open the dev menu (shake the device, or `m` in the terminal) → **Perf Monitor**.
-2. Fling the full list top to bottom and back with no filters, then with a type filter.
+2. Fling the full list top to bottom and back with no filters, then with a type filter, then with
+   Base forms only; toggle Base forms only at several positions and open/close evolution stacks.
 3. Pass: UI and JS frame rates stay at the display's refresh rate with no visible hitches.
 
 **True 120 Hz check**: Expo Go cannot apply our iOS high-refresh flag. To verify at 120fps, use a

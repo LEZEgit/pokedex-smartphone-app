@@ -73,9 +73,11 @@ Session-only UI state held in `BrowseQueryProvider`.
 | `text` | `string` | Raw user input. Whitespace-only counts as empty. |
 | `types` | `readonly TypeName[]` | 0–2 entries, unique. Adding a third is rejected (FR-011). |
 | `generation` | `GenerationId \| null` | `null` = all generations. |
+| `baseOnly` | `boolean` | "Base forms only" switch (FR-028). Default `false`. Not counted in `activeFilterCount`. |
 
 **Actions** (reducer): `setText(text)`, `toggleType(type)`, `removeType(type)`,
-`setGeneration(id | null)`, `clearFilters()` (types + generation), `clearAll()` (text + filters).
+`setGeneration(id | null)`, `setBaseOnly(on)`, `clearFilters()` (types + generation; keeps `baseOnly`),
+`clearAll()` (text + filters + `baseOnly`).
 
 **Derived**: `activeFilterCount = types.length + (generation ? 1 : 0)`;
 `canAddType = types.length < 2`.
@@ -88,6 +90,45 @@ Pure function; result keeps dex order. An entry is included when **all** of thes
    parseInt(query)`), OR `searchKey.includes(normalize(text))`.
 2. **Types**: every selected type is in `entry.types` (AND, in either slot).
 3. **Generation**: `generation === null` OR `entry.generation === generation`.
+4. **Base forms**: `baseOnly === false` OR `isBase(entry.number)` (see EvolutionLine).
+
+## EvolutionLine (spec: "Evolution line", User Story 4)
+
+Static, bundled data (research R15). Not part of `DexIndex`, so `INDEX_SCHEMA_VERSION` is unchanged.
+
+| Item | Type | Rules |
+|------|------|-------|
+| `EVOLUTION_LINES` | `readonly (readonly number[])[]` | Generated file `src/data/dex/evolutions.generated.ts`. Each line lists dex numbers ordered by evolution stage, then number; `line[0]` is the base form. Every number 1–1025 appears in exactly one line; no number > 1025. A Pokémon that does not evolve is a line of one. |
+
+**Derived helpers** (`src/data/dex/evolutions.ts`, lookup maps built once at module load):
+`baseOf(n)` → the base form's number; `lineOf(n)` → the whole line containing `n`;
+`isBase(n)` → `baseOf(n) === n`; `evolutionCount(n)` → `lineOf(n).length - 1`.
+
+Known lines used by tests: `[1, 2, 3]`; `[172, 25, 26]` (baby base);
+`[133, 134, 135, 136, 196, 197, 470, 471, 700]` (branching); `[236, 106, 107, 237]`;
+`[43, 44, 45, 182]`; `[132]` (no evolution).
+
+## State transitions: grid mode (User Story 4)
+
+```text
+full ──toggle on──▶ collapsing ──animation done──▶ baseOnly
+  ▲                                                   │
+  └──animation done── expanding ◀──toggle off─────────┘
+```
+
+While `collapsing`/`expanding` the switch is disabled (FR-030). With reduced motion the transient
+states last one cross-fade (≤ `tokens.motion.fadeIn`).
+
+## State transitions: evolution stack (User Story 4)
+
+```text
+closed ──tap stacked base──▶ opening ──▶ open ──close/back──▶ restacking ──▶ returning ──▶ closed
+```
+
+`restacking` brings the base card back to the front in a fixed `tokens.motion.carouselRestack`
+(scroll when the base is at most two cards away, otherwise cross-fade; skipped when it is already in
+front);
+`returning` flies the base card to its grid rect, or fades when that rect is unavailable (FR-033).
 
 ## State transitions: Dex index lifecycle
 

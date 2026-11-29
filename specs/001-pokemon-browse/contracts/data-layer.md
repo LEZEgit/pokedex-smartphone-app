@@ -34,6 +34,7 @@ interface BrowseQueryApi {
   toggleType(type: TypeName): void;   // no-op when adding a 3rd type
   removeType(type: TypeName): void;
   setGeneration(id: GenerationId | null): void;
+  setBaseOnly(on: boolean): void;     // FR-028
   clearFilters(): void;
   clearAll(): void;
 }
@@ -58,6 +59,8 @@ type VisiblePokemonResult =
 | `formatDexNumber(n)` | `src/data/dex/format.ts` | `25 → "#0025"`. |
 | `normalize(s)` | `src/data/dex/normalize.ts` | See data-model.md `searchKey`. |
 | `applyBrowseQuery(entries, q)` | `src/features/browse/logic/applyBrowseQuery.ts` | See data-model.md. |
+| `baseOf(n)`, `lineOf(n)`, `isBase(n)`, `evolutionCount(n)` | `src/data/dex/evolutions.ts` | See data-model.md `EvolutionLine`. Pure, synchronous, no network (FR-034). |
+| `planGridTransition(input)` | `src/features/browse/logic/gridTransition.ts` | Per visible card: role (`base` / `tucked` / `fade`), from-rect, to-rect, and the anchor scroll offset (research R16). |
 | `columnsForWidth(w)` | `src/features/browse/logic/columns.ts` | `clamp(floor(w / tokens.layout.minCardWidth), 2, 6)` with `minCardWidth = 180`. |
 
 ## Test seam

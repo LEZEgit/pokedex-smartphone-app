@@ -1,6 +1,8 @@
 # Future animation suggestion: "Base forms only" collapse and evolution stack
 
-**Status**: Parked until the MVP is done (feature 001 US1–US3 plus Polish). Not part of any spec yet.
+**Status**: Picked up 2026-11-30 as User Story 4 of feature 001 (spec.md "Base-forms amendment",
+research R15–R17, tasks T097–T116). The swipe direction is settled: swiping up brings the next card
+forward. This file is kept as the original record.
 **Raised**: 2026-11-29 by the project owner.
 **Next step when picked up**: run `/speckit-specify` with this file as input. It becomes its own
 feature (e.g. `00X-base-forms`) or a new user story in 001, whichever fits the roadmap at that time.

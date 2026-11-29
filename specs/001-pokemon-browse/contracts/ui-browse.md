@@ -9,6 +9,7 @@ English (spec Assumptions). `testID`s are stable identifiers for tests and are n
 |-------|------|--------------|
 | `/` | `src/app/index.tsx` (re-exports `src/features/browse/BrowseScreen.tsx`) | Browse screen (stack root) |
 | `/filters` | `src/app/filters.tsx` | Native form sheet over the browse screen |
+| `/line/[base]` | `src/app/line/[base].tsx` (re-exports `src/features/browse/line/EvolutionLineScreen.tsx`) | Transparent modal over the browse screen, `animation: 'none'` (motion is ours, research R17) |
 
 ## Elements
 
@@ -23,9 +24,20 @@ English (spec Assumptions). `testID`s are stable identifiers for tests and are n
 | Card | `pokemon-card-{number}` | "{Name}, number {n}, {Type1}[ and {Type2}] type", role `button` | FR-002, FR-003, FR-006 |
 | Artwork placeholder (failed) | `pokemon-card-{number}-retry` | "Artwork unavailable, tap to retry", role `button` | FR-018 |
 | End-of-list marker | `browse-end` | "End of Pokédex", role `button`, hint "Scrolls back to the top"; tapping scrolls the grid to the first card (understated: styled as plain secondary text); instant jump under reduced motion | US1-4, FR-005, T086 |
+| Base forms switch | `browse-base-toggle` | "Base forms only", role `switch`, checked state; disabled while the grid transition runs. Glass pill, first item of the row under the search field (before the active-filter chips) | FR-028, FR-030 |
+| Stacked base card (base-only mode) | `pokemon-card-{number}` (+ hint `pokemon-card-{number}-stack`) | Card label + ", {k} evolutions", hint "Shows its evolution line", role `button` | FR-031 |
 | Skeleton grid | `browse-skeleton` | "Loading Pokémon", busy | FR-015 |
 | Full-screen error | `browse-error` | Message text + Retry button `browse-error-retry` ("Retry") | FR-017 |
-| Empty state | `browse-empty` | Message naming active search/filters + button `browse-empty-clear` ("Clear search and filters") | FR-019 |
+| Empty state | `browse-empty` | Message naming active search/filters (and "Base forms only" when on) + button `browse-empty-clear` ("Clear search and filters"; "Clear all" when "Base forms only" is on, since the action also turns it off) | FR-019, US4-9 |
+
+### Evolution stack (`/line/[base]`)
+
+| Element | testID | Accessibility | Spec |
+|---------|--------|---------------|------|
+| Stack | `line-carousel` | role `adjustable`, value "{k} of {n}", increment/decrement move the front card | FR-032 |
+| Stack card | `line-card-{number}` | Card label + ", {k} of {n} in the {Base} evolution line", role `button` | FR-032, US4-6 |
+| Close | `line-close` | "Close evolution line", role `button` (glass) | FR-033 |
+| Dimmed background | `line-backdrop` | Not focusable (Close is the accessible way out) | FR-033 |
 
 ### Filter sheet (`/filters`)
 
@@ -50,3 +62,15 @@ English (spec Assumptions). `testID`s are stable identifiers for tests and are n
 - Touch targets ≥ 44×44 pt (cards, chips, buttons).
 - Motion: card press scale (UI thread), artwork fade-in 150 ms, skeleton shimmer. With reduced
   motion on: no shimmer (static skeleton), no scale, instant image appearance.
+- Base-forms transition (research R16): base cards lift by `tokens.motion.collapseLift`; evolved
+  cards dim to `tokens.motion.collapsedDim` and scale to `tokens.motion.collapsedScale` while sliding
+  beneath their base; total `tokens.motion.collapseDuration`. No blur. Reduced motion: cross-fade.
+- Stacked-cards hint: up to 2 card edges, `tokens.layout.stackPeek` apart, below the base card,
+  tinted with the next members' `cardTint`. Base-only rows are taller by `2 × stackPeek`.
+- Evolution stack (research R17): front card centred; cards beneath show `tokens.layout.carouselPeek`
+  of their top edge (`carouselPeek ≥ tokens.layout.minTouchTarget`, so each peeking card is a valid
+  touch target), scaled down and dimmed; swiping up brings the next card to the front. Open and
+  close fly between the grid rect and the centre in `tokens.motion.carouselDuration`; the close
+  reshuffle takes `tokens.motion.carouselRestack` from any card, with
+  `carouselRestack + carouselDuration ≤ 600` ms (SC-008). The backdrop is
+  a dim scrim, not glass (no glass on content). Reduced motion: fades only.

@@ -20,7 +20,7 @@ independently.
 ## Format: `[ID] [P?] [Story] Description`
 
 - **[P]**: Can run in parallel (different files, no dependency on an incomplete task)
-- **[Story]**: User story the task belongs to (US1, US2, US3)
+- **[Story]**: User story the task belongs to (US1, US2, US3, US4)
 - Paths are relative to the repository root. Tests are colocated in `__tests__/` next to the code.
 - Citations like `data-model.md DexEntry.types` point to the canonical field rules; don't restate them.
 
@@ -197,18 +197,54 @@ independently.
 
 ---
 
-## Phase 6: Polish & Cross-Cutting Concerns
+## Phase 6: User Story 4 - Collapse to base forms and explore evolution lines (Priority: P4)
+
+**Goal**: A "Base forms only" switch that collapses the grid to the first stage of each evolution line with an animation that shows evolved cards sliding beneath their base, plus a vertical evolution stack opened from a base card, with a return animation on close (spec amendment 2026-11-30).
+
+**Independent Test**: quickstart.md rows 15–18: toggle at several scroll positions, open/close stacks for Bulbasaur, Eevee, Pichu and Tauros, with reduced motion off and on.
+
+### Tests for User Story 4
+
+- [ ] T097 [P] [US4] Write tests for the evolution data per data-model.md `EvolutionLine`: every number 1–1025 appears in exactly one line and none > 1025; each known line from data-model.md matches exactly (base first); `baseOf(25) === 172`, `isBase(172)`, `!isBase(25)`, `evolutionCount(133) === 8`, `evolutionCount(132) === 0`, `lineOf(3)` equals `lineOf(1)`, in `src/data/dex/__tests__/evolutions.test.ts`
+- [ ] T098 [P] [US4] Write `applyBrowseQuery` tests for rule 4 (data-model.md "applyBrowseQuery"): `baseOnly` alone → only base forms in dex order (count equals `EVOLUTION_LINES.length`); with Fire → only base entries that are Fire (4 in, 5 out); text `pikachu` + `baseOnly` → []; `isQueryActive` is true when only `baseOnly` is on; `describeQuery` mentions "Base forms only", in `src/features/browse/logic/__tests__/applyBrowseQuery.baseOnly.test.ts`
+- [ ] T099 [P] [US4] Write reducer tests: `setBaseOnly(true/false)` (same object when unchanged); `clearFilters` keeps `baseOnly`; `clearAll` resets it; `activeFilterCount` ignores it, in `src/features/browse/state/__tests__/browseQueryReducer.baseOnly.test.ts`
+- [ ] T100 [P] [US4] Write tests for the pure planner `planGridTransition` (research R16): cell rects from index/columns/scroll offset; collapse from the top with 2 columns → Bulbasaur/Charmander `base`, Ivysaur/Venusaur/Charmeleon/Charizard `tucked` under their base's final rect; a card whose base is off screen (Pikachu) → `fade`; the anchor offset keeps the first visible base at the same y; with no base visible (a window of evolved cards only) the base of the first visible card is anchored at the top of the visible area (FR-030); destination rects use the taller base-only row height (T108); expand is the mirror of collapse, in `src/features/browse/logic/__tests__/gridTransition.test.ts`
+- [ ] T101 [P] [US4] Write browse screen tests: `browse-base-toggle` has role switch, label "Base forms only" and checked state; turning it on shows `pokemon-card-1` but not `pokemon-card-2`; toggling does not scroll to the top (unlike a search change); a stacked base shows `pokemon-card-1-stack` and the ", 2 evolutions" label; tapping it pushes `/line/1` (mocked router) while tapping `pokemon-card-132` does not; the toggle is disabled while a transition runs; with reduced motion no `grid-transition-overlay` renders; the empty state mentions base forms and its action turns the switch off, in `src/features/browse/__tests__/BrowseScreen.baseForms.test.tsx`
+- [ ] T102 [P] [US4] Write evolution stack tests (reduced motion mocked on, so transitions are instant): `line-card-{n}` in line order with the base first; card labels include "{k} of {n}"; `line-carousel` increment/decrement accessibility actions change the front card; pressing a peeking card scrolls to it; pressing the front card does not navigate; `line-close` ends in `router.back()`; an invalid or non-base `base` param goes back immediately; with `useDexIndex` mocked as `loading` or `error` the screen goes back immediately (spec edge case "Stack opened before the Pokédex has loaded"), in `src/features/browse/line/__tests__/EvolutionLineScreen.test.tsx`
+
+### Implementation for User Story 4
+
+- [ ] T103 [US4] Write `scripts/generate-evolutions.mjs` per research R15 (plain Node ESM, no new dependency), add an ESLint override allowing `fetch` in `scripts/`, add the `"generate:evolutions"` script to `package.json`, run it once, and commit the output `src/data/dex/evolutions.generated.ts` (header: generated, do not edit). The script fails unless the output meets data-model.md `EvolutionLine.EVOLUTION_LINES` (every number 1–1025 exactly once, none > 1025, base first, ordered by stage then number) (FR-034)
+- [ ] T104 [US4] Implement `baseOf`, `lineOf`, `isBase`, `evolutionCount` with lookup maps built once from `EVOLUTION_LINES`, in `src/data/dex/evolutions.ts` (data-model.md `EvolutionLine`; depends on T103)
+- [ ] T105 [US4] Add data-model.md `BrowseQuery.baseOnly` (default `false`, not counted in `activeFilterCount`) to `BrowseQuery`/`EMPTY_QUERY`, rule 4 and `isQueryActive` in `src/features/browse/logic/applyBrowseQuery.ts`; the `setBaseOnly` action and API in `src/features/browse/state/BrowseQueryContext.tsx`; and the "Base forms only" wording in `describeQuery` in `src/features/browse/logic/labels.ts` (FR-028, FR-029; depends on T104)
+- [ ] T106 [P] [US4] Add tokens `motion.collapseLift`, `motion.collapsedDim`, `motion.collapsedScale`, `motion.collapseDuration`, `motion.carouselDuration`, `motion.carouselRestack`, `layout.stackPeek`, `layout.carouselPeek` in `src/theme/tokens.ts` (contracts/ui-browse.md visual rules; durations sized so SC-008's 0.6 s holds), and a test in `src/theme/__tests__/tokens.test.ts` asserting `layout.carouselPeek ≥ layout.minTouchTarget` (FR-032, constitution Principle II), `motion.collapseDuration ≤ 600` and `motion.carouselRestack + motion.carouselDuration ≤ 600` (SC-008)
+- [ ] T107 [P] [US4] Implement `BaseFormsToggle` (interactive `GlassSurface` pill with the label and a native `Switch`, testID `browse-base-toggle`, accessibility per contracts/ui-browse.md, `disabled` prop) in `src/features/browse/components/BaseFormsToggle.tsx` (FR-028)
+- [ ] T108 [US4] Extend `PokemonCard` with an optional `stackDepth` (0–2) that draws up to two offset card edges below the card tinted with the next members' `cardTint` (`pokemon-card-{n}-stack`), the ", {k} evolutions" label and hint, and an `onPress` prop; keep it memoized. In `PokemonGrid`, base-only rows are taller by `2 × tokens.layout.stackPeek` and stacked bases get `stackDepth`, in `src/features/browse/components/PokemonCard.tsx` and `src/features/browse/components/PokemonGrid.tsx` (FR-031)
+- [ ] T109 [US4] Implement `planGridTransition` (pure; reuse the cell-size constants that `PokemonGrid` uses, no literals) in `src/features/browse/logic/gridTransition.ts` (research R16)
+- [ ] T110 [US4] Implement `GridTransitionOverlay` (testID `grid-transition-overlay`): absolutely positioned card snapshots at their planned rects driven by one Reanimated `progress` value (lift → tuck → settle phases per research R16, evolved cards drawn beneath bases, dim + shrink, no blur), `onFinish` via `runOnJS`, in `src/features/browse/components/GridTransitionOverlay.tsx` (FR-030; depends on T106, T109)
+- [ ] T111 [US4] Integrate into the browse screen: `BaseFormsToggle` as the first item of the row under the search field, before `ActiveFilterChips`; track the visible range (`onViewableItemsChanged`) and scroll offset (`onScroll` into a ref, no re-render) in `PokemonGrid`; on toggle, plan → show overlay → hide grid, swap data, jump to the anchor offset → reveal on finish, with the toggle disabled meanwhile; reduced motion → cross-fade, no overlay; make the existing scroll-to-top on query change skip changes that only flip `baseOnly`; start the transition when the deferred query's `baseOnly` flips (`visible.query`, not the live switch), and if search text or filters change mid-transition, jump the transition to its end state before applying them (research R16); the empty state names "Base forms only" when on and its action label becomes "Clear all" (contracts/ui-browse.md, US4-9), in `src/features/browse/BrowseScreen.tsx` and `src/features/browse/components/PokemonGrid.tsx` (FR-030, US4-9)
+- [ ] T112 [US4] Implement `LineTransitionProvider`/`useLineTransition` (open base number, its window rect, hidden-card flag) in `src/features/browse/state/LineTransitionContext.tsx`, mount it in `src/app/_layout.tsx`; a stacked base card measures itself with `measureInWindow` on press, stores the rect and calls `router.push('/line/[base]')`; the grid hides that card while the stack is open (research R17)
+- [ ] T113 [US4] Register the `line/[base]` route in the root `Stack` (`presentation: 'transparentModal'`, `animation: 'none'`, `headerShown: false`, `gestureEnabled: false`; verify these option names in the SDK 58 Expo Router docs first, per AGENTS.md) and add `src/app/line/[base].tsx` as a one-line re-export of `src/features/browse/line/EvolutionLineScreen.tsx`
+- [ ] T114 [US4] Implement `EvolutionCarousel`: vertical Reanimated `Animated.ScrollView` (`snapToInterval` = card height − `tokens.layout.carouselPeek`, `decelerationRate="fast"`, swipe up advances), a `useAnimatedScrollHandler` driving each card's translateY/scale/opacity/zIndex so cards beneath show only their top edge, tapping a peeking card scrolls to it, front-card press is feedback only (FR-006; 002 adds navigation), `line-carousel` adjustable actions and "{k} of {n}" value, in `src/features/browse/line/EvolutionCarousel.tsx` (FR-032)
+- [ ] T115 [US4] Implement `EvolutionLineScreen`: dim backdrop `line-backdrop` and glass `line-close`; open = backdrop in, base flies from the stored rect to the centre, evolved cards slide out beneath; close (Close, backdrop, Android back via the navigation prevent-remove API) = reshuffle to the base in a fixed `tokens.motion.carouselRestack` (timed scroll when the base is ≤ 2 cards away, otherwise cross-fade), tuck, fly back to the rect, backdrop out, then `router.back()` and unhide the grid card; stale rect → fade; reduced motion → fades only; invalid or non-base param, or `useDexIndex` not `ready` → `router.back()` at once, in `src/features/browse/line/EvolutionLineScreen.tsx` (FR-033, US4-7, US4-10; depends on T112–T114)
+- [ ] T116 [US4] Validate US4 on the Android emulator, the phone and iOS in light and dark mode using quickstart.md rows 15–18; check SC-008 with the Perf Monitor in Expo Go while toggling at several positions and opening/closing stacks (fall back per plan.md "Risk: base-forms transition frame time" if frames drop); fix any defects. Commit "feat(001): US4 base forms and evolution stack"
+
+**Checkpoint**: All four user stories work independently and together.
+
+---
+
+## Phase 7: Polish & Cross-Cutting Concerns
 
 **Purpose**: Constitution quality gates and the full acceptance walkthrough.
 
 - [ ] T077 [P] Accessibility sweep: verify every element in contracts/ui-browse.md has its label, role and state; run TalkBack on the emulator/phone (quickstart.md row 14); fix gaps in `src/features/browse/components/` and `src/app/`
-- [ ] T078 [P] Reduced-motion audit with the OS setting on (quickstart.md row 13): no shimmer, no press scale, no image fade, in `src/shared/components/` and `src/features/browse/components/CardArtwork.tsx`
-- [ ] T079 Performance pass (quality gate 5): run the Perf Monitor in Expo Go (plus production-mode bundling, `npx expo start --no-dev --minify`, to re-measure SC-002 first-launch time); fling the full list with and without filters; investigate the blank area seen during very fast flings in dev mode; fix any dropped frames (check `PokemonCard` memoization, image sizes, inline props) in `src/features/browse/components/`. The local dev build (`npx expo run:android`) for a true 120 Hz check was dropped by the owner on 2026-11-29
+- [ ] T078 [P] Reduced-motion audit with the OS setting on (quickstart.md row 13): no shimmer, no press scale, no image fade, in `src/shared/components/` and `src/features/browse/components/CardArtwork.tsx`; for US4 (quickstart.md rows 15–18) the base-forms transition and the evolution stack fall back to fades
+- [ ] T079 Performance pass (quality gate 5): run the Perf Monitor in Expo Go (plus production-mode bundling, `npx expo start --no-dev --minify`, to re-measure SC-002 first-launch time); fling the full list with and without filters; investigate the blank area seen during very fast flings in dev mode; fix any dropped frames (check `PokemonCard` memoization, image sizes, inline props) in `src/features/browse/components/`. Also toggle Base forms only at several scroll positions and open/close evolution stacks from the first and the last card (US4 key transitions, SC-008). The local dev build (`npx expo run:android`) for a true 120 Hz check was dropped by the owner on 2026-11-29 (accepted limitation, plan.md "Risk: base-forms transition frame time")
 - [ ] T080 Add `README.md` at the repo root: what FandomDex is, prerequisites, run/test commands, and links to `specs/001-pokemon-browse/` and the constitution
 - [ ] T081 Run quality gates 1–3: `npm run typecheck`, `npx expo lint`, `npx jest`, all with zero errors
 - [X] T093 Fix the empty-state flash reported on device (most visible on Android): after "Clear search and filters" (or clearing the search), "No Pokémon match “”" shows for a few milliseconds before the grid returns. Cause: the message reads the live query while the items come from the deferred query. Derive the message (and whether to show the empty state) from the same deferred query that produced the items; add a test that clearing never renders an empty message for blank text. Files: `src/features/browse/BrowseScreen.tsx`, `src/features/browse/hooks/useVisiblePokemon.ts` (FR-019)
 - [ ] T092 Glass visual QA: iPhone on iOS 26+ (native Liquid Glass), Android emulator + phone (frosted fallback), and iOS Reduce Transparency (opaque); check legibility of the header over scrolling cards in both themes (FR-026, FR-027)
-- [ ] T082 Run the full quickstart.md manual walkthrough (rows 1–14) on the emulator and the phone in light and dark mode (quality gate 4), and mark any failures as defects to fix before closing the feature. Commit "chore(001): polish and validation"
+- [ ] T082 Run the full quickstart.md manual walkthrough (rows 1–18) on the emulator and the phone in light and dark mode (quality gate 4), and mark any failures as defects to fix before closing the feature. Commit "chore(001): polish and validation"
 
 ---
 
@@ -224,13 +260,15 @@ independently.
 - **US1 (Phase 3)**: depends on Foundational.
 - **US2 (Phase 4)**: depends on Foundational + US1 (it adds a search field above the US1 grid and extends `useVisiblePokemon`).
 - **US3 (Phase 5)**: depends on Foundational + US1. It builds on US2's `BrowseQueryContext` and `applyBrowseQuery`, so run it after US2.
-- **Polish (Phase 6)**: after all desired stories.
+- **US4 (Phase 6)**: depends on Foundational + US1, and on US2/US3 for `BrowseQueryContext`, `applyBrowseQuery` and the controls row, so run it after US3. Within US4: T103 → T104 → T105; T106 before T107/T108/T110; T109 before T110/T111; T112 before T113–T115.
+- **Polish (Phase 7)**: after all desired stories; the owner deferred it until after US4.
 
 ### User Story Dependencies
 
 - **US1 (P1)**: independent after Foundational. This is the MVP.
 - **US2 (P2)**: needs the US1 grid; introduces `BrowseQueryContext` and `applyBrowseQuery`.
 - **US3 (P3)**: needs US1; extends US2's context and query function (same files, so sequential).
+- **US4 (P4)**: needs US1–US3; extends the same context, query function, grid and card (sequential with US3).
 
 ### Within Each User Story
 
@@ -243,6 +281,7 @@ independently.
 - US1: T042/T043/T044 together; T045/T046/T047/T049/T050 together.
 - US2: T055/T056/T057 together; T058/T059/T062 together.
 - US3: T065–T068 together; T071/T073/T074 together after T069/T070.
+- US4: T097–T102 together; T103/T106/T107/T109 together.
 
 ---
 
@@ -279,12 +318,13 @@ Task: "T050 EndOfList in src/features/browse/components/EndOfList.tsx"
 2. + US1 → browsable Pokédex (MVP)
 3. + US2 → search
 4. + US3 → filters
-5. Polish → quality gates and the full walkthrough
+5. + US4 → base forms and evolution stack (after the MVP)
+6. Polish → quality gates and the full walkthrough
 
 ---
 
 ## Notes
 
 - [P] = different files, no dependency on an incomplete task.
-- Commit after each story checkpoint (T054, T064, T076) and at the end of Setup and Polish.
+- Commit after each story checkpoint (T054, T064, T076, T116) and at the end of Setup and Polish.
 - If implementation reveals that a spec rule is wrong, stop, update spec.md (and plan.md if needed), then continue (constitution: specs are the source of truth).
