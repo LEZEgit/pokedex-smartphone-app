@@ -47,7 +47,7 @@ describe('browseQueryReducer: filters (data-model.md BrowseQuery.types / .genera
       { type: 'setGeneration', generation: 1 },
       { type: 'clearFilters' },
     );
-    expect(s).toEqual({ text: 'char', types: [], generation: null });
+    expect(s).toEqual({ text: 'char', types: [], generation: null, baseOnly: false });
   });
 
   it('clearAll clears text and filters', () => {

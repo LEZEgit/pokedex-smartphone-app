@@ -28,4 +28,12 @@ module.exports = defineConfig([
       'no-restricted-globals': 'off',
     },
   },
+  {
+    // Development-time generators (e.g. scripts/generate-evolutions.mjs, research R15) run in Node,
+    // never in the app, so they may fetch directly.
+    files: ['scripts/**'],
+    rules: {
+      'no-restricted-globals': 'off',
+    },
+  },
 ]);

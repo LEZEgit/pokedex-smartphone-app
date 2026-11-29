@@ -34,10 +34,9 @@ English (spec Assumptions). `testID`s are stable identifiers for tests and are n
 
 | Element | testID | Accessibility | Spec |
 |---------|--------|---------------|------|
-| Stack | `line-carousel` | role `adjustable`, value "{k} of {n}", increment/decrement move the front card | FR-032 |
+| Stack | `line-carousel` | role `adjustable`, label = the front card's label + "{Base} evolution line" (an adjustable control groups its children), value "{k} of {n}", increment/decrement move the front card, custom action "Close evolution line" closes the stack; VoiceOver escape also closes it | FR-032, FR-033 |
 | Stack card | `line-card-{number}` | Card label + ", {k} of {n} in the {Base} evolution line", role `button` | FR-032, US4-6 |
-| Close | `line-close` | "Close evolution line", role `button` (glass) | FR-033 |
-| Dimmed background | `line-backdrop` | Not focusable (Close is the accessible way out) | FR-033 |
+| Stack screen (tap classifier) | `line-screen` | A short, still touch is classified by where it lands: the front card → its own press feedback; the zone just above / below it → previous / next card; anywhere else → close. Classified from raw touches, so one tap always works even right after a swipe. Not focusable; screen readers use the stack's actions. No Close button (owner decisions 2026-11-30) | FR-032, FR-033 |
 
 ### Filter sheet (`/filters`)
 
@@ -57,7 +56,9 @@ English (spec Assumptions). `testID`s are stable identifiers for tests and are n
   underneath the glass header.
 
 - Card: fixed height; artwork area square; dex number `#0000` format; name single line with
-  ellipsis; up to 2 type chips; background = primary type tint for the current theme.
+  ellipsis; up to 2 type chips; background = primary type tint for the current theme; corner radius
+  `tokens.radius.card` (also used by loading placeholders and stack hints; scaled with the card in
+  the evolution stack).
 - Text and chip contrast ≥ 4.5:1 in both themes (enforced by unit test, see research R11).
 - Touch targets ≥ 44×44 pt (cards, chips, buttons).
 - Motion: card press scale (UI thread), artwork fade-in 150 ms, skeleton shimmer. With reduced
@@ -66,10 +67,20 @@ English (spec Assumptions). `testID`s are stable identifiers for tests and are n
   cards dim to `tokens.motion.collapsedDim` and scale to `tokens.motion.collapsedScale` while sliding
   beneath their base; total `tokens.motion.collapseDuration`. No blur. Reduced motion: cross-fade.
 - Stacked-cards hint: up to 2 card edges, `tokens.layout.stackPeek` apart, below the base card,
-  tinted with the next members' `cardTint`. Base-only rows are taller by `2 × stackPeek`.
-- Evolution stack (research R17): front card centred; cards beneath show `tokens.layout.carouselPeek`
-  of their top edge (`carouselPeek ≥ tokens.layout.minTouchTarget`, so each peeking card is a valid
-  touch target), scaled down and dimmed; swiping up brings the next card to the front. Open and
+  tinted with the next members' `cardTint` and shaded darker by `tokens.motion.stackDimStep` per
+  step with the palette's `shade`, so they read as underneath the base card. Base-only rows are taller by `2 × stackPeek`.
+- Evolution stack (research R17): front card centred and rendered large (about
+  `tokens.layout.stackCardHeightFraction` of the screen height, at most
+  `tokens.layout.stackCardMaxWidthFraction` of its width, shrunk if needed so the stack fits); cards
+  after it sit behind it, each shifted down, and cards before it sit behind it shifted up (they stay
+  in sight), by `tokens.layout.carouselPeek` so only a thin tinted edge shows beyond the card in
+  front, like a stacked deck: a card's content fades out as it moves back and in as it comes to the
+  front, at most `tokens.layout.carouselVisiblePeeks` edges per side, each scaled down by
+  `tokens.motion.stackScaleStep` and shaded darker by `tokens.motion.stackDimStep` per step (the
+  palette's `shade` colour), so they read as under the front card. Zones `stackTapZoneHeight()`
+  tall (≥ `tokens.layout.minTouchTarget`) just above and below the front card bring the
+  neighbouring card forward. Swiping up brings the next card to the front; the
+  scroll stops at the neighbouring card however hard the swipe (`disableIntervalMomentum`). Open and
   close fly between the grid rect and the centre in `tokens.motion.carouselDuration`; the close
   reshuffle takes `tokens.motion.carouselRestack` from any card, with
   `carouselRestack + carouselDuration ≤ 600` ms (SC-008). The backdrop is

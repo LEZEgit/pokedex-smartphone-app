@@ -23,6 +23,8 @@ export interface Palette {
   accent: string;
   onAccent: string;
   error: string;
+  /** Dark shade laid over content that sits underneath (e.g. cards behind the evolution stack's front card). */
+  shade: string;
 }
 
 export type ColorScheme = 'light' | 'dark';
@@ -45,6 +47,7 @@ export const palettes: Record<ColorScheme, Palette> = {
     accent: '#C62828',
     onAccent: '#FFFFFF',
     error: '#B3261E',
+    shade: '#000000',
   },
   dark: {
     background: '#0E1014',
@@ -63,5 +66,6 @@ export const palettes: Record<ColorScheme, Palette> = {
     accent: '#C62828',
     onAccent: '#FFFFFF',
     error: '#FF8A80',
+    shade: '#000000',
   },
 };

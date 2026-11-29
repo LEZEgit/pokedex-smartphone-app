@@ -9,6 +9,7 @@ export type BrowseQueryAction =
   | { type: 'toggleType'; typeName: TypeName }
   | { type: 'removeType'; typeName: TypeName }
   | { type: 'setGeneration'; generation: GenerationId | null }
+  | { type: 'setBaseOnly'; on: boolean }
   | { type: 'clearFilters' }
   | { type: 'clearAll' };
 
@@ -44,6 +45,8 @@ export function browseQueryReducer(state: BrowseQuery, action: BrowseQueryAction
         : state;
     case 'setGeneration':
       return state.generation === action.generation ? state : { ...state, generation: action.generation };
+    case 'setBaseOnly':
+      return state.baseOnly === action.on ? state : { ...state, baseOnly: action.on };
     case 'clearFilters':
       return activeFilterCount(state) === 0 ? state : { ...state, types: [], generation: null };
     case 'clearAll':
@@ -60,6 +63,8 @@ export interface BrowseQueryApi {
   toggleType(type: TypeName): void;
   removeType(type: TypeName): void;
   setGeneration(id: GenerationId | null): void;
+  /** FR-028. */
+  setBaseOnly(on: boolean): void;
   clearFilters(): void;
   clearAll(): void;
 }
@@ -81,6 +86,7 @@ export function BrowseQueryProvider({ children }: { children: ReactNode }) {
       toggleType: (typeName) => dispatch({ type: 'toggleType', typeName }),
       removeType: (typeName) => dispatch({ type: 'removeType', typeName }),
       setGeneration: (generation) => dispatch({ type: 'setGeneration', generation }),
+      setBaseOnly: (on) => dispatch({ type: 'setBaseOnly', on }),
       clearFilters: () => dispatch({ type: 'clearFilters' }),
       clearAll: () => dispatch({ type: 'clearAll' }),
     }),

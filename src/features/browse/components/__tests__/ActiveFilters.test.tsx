@@ -70,7 +70,7 @@ describe('ActiveFilterChips (FR-014)', () => {
     await fireEvent.press(screen.getByTestId('set-fire'));
     await fireEvent.press(screen.getByTestId('set-gen3'));
     await fireEvent.press(screen.getByTestId('active-filters-clear'));
-    expect(screen.getByTestId('state')).toHaveTextContent('{"text":"","types":[],"generation":null}');
+    expect(screen.getByTestId('state')).toHaveTextContent('{"text":"","types":[],"generation":null,"baseOnly":false}');
     expect(screen.queryByTestId('active-filters-clear')).toBeNull();
   });
 });

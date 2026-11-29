@@ -91,7 +91,9 @@ Each entry: **Decision**, **Rationale**, **Alternatives considered**. Versions w
 
 ## R7. Images
 
-- **Decision**: **`expo-image`** with `cachePolicy="disk"` (persists across restarts, FR-020),
+- **Decision**: **`expo-image`** with `cachePolicy="memory-disk"` (persists across restarts, FR-020;
+  the memory tier added 2026-11-30 so artwork already decoded renders at once instead of reloading
+  and fading in when the base-forms transition remounts it, T117),
   `recyclingKey={number}` (correct with list recycling), `transition` 150 ms fade (0 with reduced
   motion), and a sized placeholder. Artwork URL:
   `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/{id}.png`
@@ -269,7 +271,10 @@ Each entry: **Decision**, **Rationale**, **Alternatives considered**. Versions w
   data and jumps to the anchor offset without animation, (3) runs one Reanimated `progress` shared
   value from 0 to 1 over `tokens.motion.collapseDuration`; each card interpolates its phase on the
   UI thread (lift 0–0.3, tuck 0.2–0.7, settle 0.6–1), and (4) on finish reveals the grid and
-  unmounts the overlay. Expanding runs the same plan in reverse. Only visible cards are animated
+  unmounts the overlay. A JS fallback timer ends the transition shortly after its expected duration
+  if the animation never reports completion (e.g. interrupted), so the switch can never stay
+  disabled. The planner computes the visible range itself from the scroll offset and the fixed
+  geometry (`gridGeometry`, shared with `PokemonGrid`). Expanding runs the same plan in reverse. Only visible cards are animated
   (about 8–12 on a phone, up to about 30 on a tablet). The browse screen's existing
   scroll-to-top on query change (US2-6) MUST skip changes that only flip `baseOnly`.
 - **Anchor fallback**: when no base form is visible at collapse time, the anchor is the base of the
@@ -293,15 +298,36 @@ Each entry: **Decision**, **Rationale**, **Alternatives considered**. Versions w
 - **Decision**: Expo Router route `/line/[base]` presented as `transparentModal` with
   `animation: 'none'`, so back navigation (Android back, programmatic) is native while all motion is
   ours. A small `LineTransitionProvider` (context, mounted in the root layout) holds the tapped base
-  number and its window rect (from `measureInWindow` on press), and tells the grid which card to
-  hide while the stack is open. The stack is a vertical Reanimated `Animated.ScrollView` with
-  `snapToInterval` = card height − `tokens.layout.carouselPeek` and `decelerationRate="fast"`, so
+  number and its window rect, and tells the grid which card to hide while the stack is open. The
+  rect is computed from the shared grid geometry and the list's scroll offset (the screen fills the
+  window under the transparent header, so grid viewport coordinates are window coordinates); this
+  replaced `measureInWindow`, which is asynchronous and unavailable in tests. The stack is a vertical Reanimated `Animated.ScrollView` with
+  `snapToInterval` = (large) card height − `tokens.layout.carouselPeek` and `decelerationRate="fast"`, so
   swiping up advances to the next card like scrolling a list (owner decision 2026-11-30). A
   `useAnimatedScrollHandler` interpolates each card's translateY, scale, opacity and zIndex from the
   scroll position, so cards beneath show only their top edge. The scroll view gives momentum,
   snapping and accessibility scrolling for free. **Open**: the backdrop fades in, the base card
   flies from the stored rect to the centre slot, then the evolved cards slide out beneath it.
-  **Close** (close button, backdrop tap, or Android back intercepted via the navigation
+  **Device amendment 2026-11-30 (iPhone)**: stack cards are rendered natively at a large size
+  (about half the screen height; `PokemonCard` takes a size factor so text and artwork stay sharp)
+  and only scaled *down* while flying from the grid, never scaled up. Cards before the front card
+  stack above it, mirroring those below, with z-order by distance from the front card. Second pass:
+  cards behind show only a thin tinted edge (a cover in the card's own tint fades their content
+  out by distance), so the stack reads as a deck rather than a row of footers; tap zones ≥ 44 pt
+  above and below the front card replace tapping the (now thin) strips, and `disableIntervalMomentum`
+  limits every swipe to one card. Third pass: edges thicker and shaded with the palette's dark
+  `shade` colour rather than the background colour, so cards behind read as underneath. Taps are
+  classified from raw touch events on the screen root (`onTouchStart`/`onTouchEnd` reach every
+  ancestor regardless of the responder system) because React Native's ScrollView claims the first
+  touch while it believes a momentum scroll is unfinished (`_isAnimating()`: a momentum begin
+  without a matching end), which after a swipe on iOS swallowed the first tap. Fourth pass: the
+  same lingering settle motion overrode the reshuffle's programmatic scroll, so a card such as
+  Charizard flew back and turned into Charmander in the grid. Cards are now placed from a separate
+  "stack position" shared value that follows the scroll offset normally and, on close, is animated
+  back to the base on its own, independent of the native scroll view. There is no
+  Close button: a tap area behind the cards inside the scroll content closes the stack, and screen
+  readers get a custom "Close evolution line" action plus VoiceOver escape.
+  **Close** (tap outside the cards, or Android back intercepted via the navigation
   prevent-remove API; check the SDK 58 import path in the Expo docs, per AGENTS.md): bring the
   base back to the front (the reshuffle) in a fixed `tokens.motion.carouselRestack`, by driving the
   scroll position from a shared value with `withTiming` and Reanimated `scrollTo` when the base is

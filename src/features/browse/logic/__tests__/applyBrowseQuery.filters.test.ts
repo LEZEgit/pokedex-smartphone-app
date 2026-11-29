@@ -60,7 +60,7 @@ describe('isQueryActive', () => {
 
 describe('describeQuery (empty-state wording, FR-019)', () => {
   it('names search, types and generation', () => {
-    expect(describeQuery({ text: ' char ', types: ['fire', 'flying'], generation: 3 })).toBe(
+    expect(describeQuery({ ...EMPTY_QUERY, text: ' char ', types: ['fire', 'flying'], generation: 3 })).toBe(
       '“char”, Fire + Flying type, Generation III',
     );
     expect(describeQuery({ ...EMPTY_QUERY, generation: 1 })).toBe('Generation I');

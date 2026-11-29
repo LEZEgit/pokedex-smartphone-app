@@ -41,5 +41,5 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   cell: { padding: half },
-  card: { height: tokens.layout.cardHeight, borderRadius: tokens.radius.lg },
+  card: { height: tokens.layout.cardHeight, borderRadius: tokens.radius.card },
 });

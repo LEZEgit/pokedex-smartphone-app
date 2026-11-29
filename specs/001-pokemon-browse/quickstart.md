@@ -52,8 +52,8 @@ Run each scenario on **both** the emulator and the phone, in **light and dark** 
 | 14 | TalkBack (Android) / VoiceOver (iOS) sweep | Every control announced with the labels in ui-browse.md | FR-024, SC-005 |
 | 15 | At the top of the grid, turn on Base forms only, then off | Bases lift, evolved cards dim/shrink and slide under them, grid settles with only bases and no lost position; off reverses it | US4-1, US4-2, US4-8, FR-030 |
 | 16 | Scroll to #0025 Pikachu, toggle on | Pikachu/Raichu fade (their base Pichu #0172 is off screen); Tauros/Ditto stay with no stack hint | US4-2, edge cases |
-| 17 | Base forms on: tap Bulbasaur, then Eevee; swipe up/down in the stack; tap a peeking card; tap the front card | Card flies to centre, evolutions peek beneath; swipe up brings the next card forward; Eevee shows 9 cards; front card shows press feedback only | US4-4…6, FR-032 |
-| 18 | Close the stack three ways (Close, backdrop, Android back) from a non-base front card; repeat with reduced motion on | Reshuffle to base, base flies back to its grid spot; reduced motion: fades only | US4-7, US4-10, FR-033 |
+| 17 | Base forms on: tap Bulbasaur, then Eevee; swipe up/down in the stack; tap a peeking card; tap the front card | Card flies to centre and grows to about half the screen height, evolutions peek beneath; swipe up brings the next card forward while passed cards stay visible above it; Eevee shows 9 cards; front card shows press feedback only | US4-4…6, FR-032 |
+| 18 | Close the stack by tapping outside the cards and with Android back, from a non-base front card; with VoiceOver/TalkBack use the stack's "Close evolution line" action; repeat with reduced motion on | Reshuffle to base, base flies back to its grid spot; reduced motion: fades only | US4-7, US4-10, FR-033 |
 
 ## Performance check (quality gate 5)
 

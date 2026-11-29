@@ -91,10 +91,12 @@ export interface CardArtworkProps {
   number: number;
   name: string;
   artwork: ArtworkController;
+  /** Fade the artwork in when it loads (default). Off for transition snapshots (T117). */
+  fade?: boolean;
 }
 
-/** Lazy, disk-cached official artwork with placeholder and tap-to-retry (research R7, FR-016). */
-export function CardArtwork({ number, name, artwork }: CardArtworkProps) {
+/** Lazy, cached official artwork with placeholder and tap-to-retry (research R7, FR-016). */
+export function CardArtwork({ number, name, artwork, fade = true }: CardArtworkProps) {
   const { colors } = useAppTheme();
   const reducedMotion = useReducedMotion();
 
@@ -119,9 +121,11 @@ export function CardArtwork({ number, name, artwork }: CardArtworkProps) {
           testID={`pokemon-card-${number}-artwork`}
           source={artworkSource(number)}
           recyclingKey={String(number)}
-          cachePolicy="disk"
+          // Memory tier: artwork already shown renders at once when a card remounts (e.g. during the
+          // base-forms transition) instead of reloading from disk and fading in again (T117).
+          cachePolicy="memory-disk"
           contentFit="contain"
-          transition={reducedMotion ? null : tokens.motion.fadeIn}
+          transition={reducedMotion || !fade ? null : tokens.motion.fadeIn}
           onLoad={artwork.onLoad}
           onError={artwork.onError}
           accessible={false}

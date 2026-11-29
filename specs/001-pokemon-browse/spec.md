@@ -45,6 +45,20 @@ Source: [future-animation-suggestion.md](../future-animation-suggestion.md), par
 - Q: Which gesture brings the next evolved card to the front of the stack? → A: Swiping up, like scrolling down a list: the next card rises from beneath into the front slot; swiping down goes back.
 - Approval: the owner approved the US4 spec, plan and tasks on 2026-11-30, together with the `/speckit-analyze` remediations (constitution "Human review").
 
+### US4 device-validation amendment 2026-11-30 (iPhone)
+
+- Q: Turning on "Base forms only" makes the cards flicker. → A: Defect. The transition must hand over between the grid and its animation without a blank or doubled frame, and artwork must not reload or fade in during it (T117).
+- Q: How big should the cards in the evolution stack be? → A: Bigger than grid cards: the front card is centred and about half of the screen's height (50–60%), limited so it never gets wider than most of the screen and the stack still fits.
+- Q: How does the stack close? → A: By tapping anywhere outside the cards (or Android back). There is no Close button. Screen readers get a "Close evolution line" action on the stack, and VoiceOver's escape gesture also closes it.
+- Q: While swiping through the stack, the cards already passed fade away and disappear. → A: They must stay in sight: cards before the front card stack above it, mirroring the evolutions stacked below it.
+- Q (second iPhone pass): The cards behind the front card show a large slice of their footer with the type chips, which looks unaesthetic. → A: Cards behind show only a thin tinted edge, like a stacked deck: their content fades out as they move back and fades in as they come to the front, and deeper edges are dimmer. A thin edge is too small to tap, so tap zones at least 44 pt tall above and below the front card bring the neighbouring card forward (T121).
+- Q: A hard swipe skips several cards. → A: One card per swipe, however fast the gesture (T122).
+- Q: The cards look too rounded. → A: Less rounded corners on every card (grid, stack, loading placeholders), from one card-radius token (T123).
+- Q (third iPhone pass): The stacked edges are too thin, and the cards behind do not read as "under" the front card. → A: Slightly thicker edges, and cards behind are shaded darker the further back they are (T124).
+- Q: With a non-base card in front, tapping the empty area needs two or more taps to close; with the base in front, one tap. → A: Defect: one tap anywhere outside the cards closes the stack, whichever card is in front (T125). Cause: after a swipe, React Native's scroll view can still consider itself "animating" and swallow the first tap; the stack now classifies taps from raw touches instead.
+- Q (fourth iPhone pass): Closing from an evolved card (e.g. Charizard) flies Charizard back to the grid, where it suddenly turns into Charmander. → A: Defect: the stack must first visibly reshuffle back to the base card, then fly the base card back (US4-7) (T126).
+- Q: In the grid, the stacked-cards hint under a base card has the same colour as the base card itself. → A: The hint's edges are shaded darker per step, like the cards behind in the evolution stack (T127).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Browse the Pokédex grid (Priority: P1)
@@ -197,15 +211,17 @@ confirm grid contents, animations and back behaviour, with reduced motion off an
    **Then** a sliver of stacked cards shows beneath it, and the screen reader announces how many
    evolutions it holds.
 4. **Given** "Base forms only" is on, **When** the user taps a stacked base card, **Then** the card
-   moves from its place in the grid to the centre of the screen above a dimmed grid, and its
-   evolved forms appear stacked beneath it, each showing only a small portion, in evolution order.
+   moves from its place in the grid to the centre of the screen above a dimmed grid, growing to a
+   large card about half the screen's height, and its evolved forms appear stacked beneath it,
+   each showing only a small portion, in evolution order.
 5. **Given** the evolution stack is open, **When** the user swipes up, **Then** the next evolved
-   form rises to the front as a full card; swiping down returns to the previous one, and tapping a
-   partly shown card brings it to the front.
+   form rises to the front as a full card while the cards already passed stay in sight, stacked
+   above it; swiping down returns to the previous one, and tapping a partly shown card (above or
+   below) brings it to the front.
 6. **Given** the evolution stack is open, **When** the user taps the front card, **Then** it shows
    press feedback (opening that Pokémon's detail screen is added by feature 002).
-7. **Given** the evolution stack is open, **When** the user goes back (close button, tapping the
-   dimmed background, or the Android back action), **Then** the cards reshuffle so the base card is
+7. **Given** the evolution stack is open, **When** the user goes back (tapping anywhere outside the
+   cards, or the Android back action), **Then** the cards reshuffle so the base card is
    in front, the evolved cards tuck beneath it, and the base card travels back to its original place
    in the grid.
 8. **Given** "Base forms only" is on, **When** the user turns it off, **Then** the evolved cards on
@@ -331,11 +347,16 @@ confirm grid contents, animations and back behaviour, with reduced motion off an
   behaviour.
 - **FR-032**: The evolution stack MUST show every member of the line (all branches), ordered by
   evolution stage, then dex number, with the base card in front and the others partly visible
-  beneath it. Swiping up MUST bring the next card to the front and swiping down the previous one,
-  and tapping a partly visible card MUST bring it to the front; the visible part of each such card
-  MUST be at least 44 pt tall (FR-024). Screen readers MUST be able to move
+  beneath it. The front card MUST be centred and about half the screen's height (50–60%), never
+  wider than most of the screen. Swiping up MUST bring the next card to the front and swiping down
+  the previous one, one card per swipe however fast the gesture; cards before the front card MUST
+  stay partly visible, stacked above it. Cards behind the front card MUST show only a thin tinted
+  edge (no content), shaded darker the further back they are, so they read as under the front card. Tapping just above or below the front card MUST bring the neighbouring card
+  on that side to the front, with a tap target at least 44 pt tall (FR-024). Screen readers MUST be able to move
   between cards (next/previous actions), hear the position ("2 of 3"), and close the stack.
-- **FR-033**: Closing the stack (close button, tapping the dimmed background, or Android back) MUST
+- **FR-033**: Closing the stack (tapping anywhere outside the cards, or Android back; for screen
+  readers, the stack's "Close evolution line" action or VoiceOver's escape gesture; there is no
+  Close button; a single tap is always enough, whichever card is in front) MUST
   play the return animation in US4-7 within SC-008's 0.6 seconds from any front card: the
   reshuffle takes the same time however far down the stack the user is, and when the base is more
   than two cards away the front card cross-fades to the base instead of scrolling back. If the base

@@ -20,5 +20,7 @@ export function describeQuery(query: BrowseQuery): string {
   if (parseSearch(query.text).kind !== 'none') parts.push(`“${query.text.trim()}”`);
   if (query.types.length > 0) parts.push(`${query.types.map(typeLabel).join(' + ')} type`);
   if (query.generation !== null) parts.push(`Generation ${getGeneration(query.generation).label}`);
-  return parts.join(', ');
+  const described = parts.join(', ');
+  // US4-9: say that the switch is on, since it can be why nothing matches.
+  return query.baseOnly ? `${described} with Base forms only on` : described;
 }
